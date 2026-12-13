@@ -53,8 +53,13 @@ def product_detail(request, pk):
 
     review_sort = request.GET.get('review_sort', 'recent')
     min_rating = request.GET.get('min_rating', '')
-    reviews = product.reviews.select_related('user')
+    all_reviews = product.reviews.select_related('user')
+    review_stats = all_reviews.aggregate(
+        avg=Avg('rating'),
+        count=Count('id'),
+    )
 
+    reviews = all_reviews
     if min_rating.isdigit():
         reviews = reviews.filter(rating__gte=int(min_rating))
 
@@ -64,11 +69,6 @@ def product_detail(request, pk):
         reviews = reviews.order_by('rating', '-created_at')
     else:
         reviews = reviews.order_by('-created_at')
-
-    review_stats = reviews.aggregate(
-        avg=Avg('rating'),
-        count=Count('id'),
-    )
 
     # Image gallery
     gallery_images = product.images.all()
@@ -104,6 +104,7 @@ def product_detail(request, pk):
         'in_wishlist': in_wishlist,
         'gallery_images': gallery_images,
         'questions': questions,
+        'qty_range': range(1, min(product.stock, 30) + 1) if product.stock > 0 else [],
     })
 
 

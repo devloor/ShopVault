@@ -191,8 +191,8 @@
                     <div class="mb-2">
                         <label for="qty" class="form-label" style="font-size:13px;">Quantity:</label>
                         <select name="quantity" id="qty" class="form-select form-select-sm" style="width:80px;">
-                            {% for q in "123456789" %}
-                            <option value="{{ forloop.counter }}">{{ forloop.counter }}</option>
+                            {% for q in qty_range %}
+                            <option value="{{ q }}">{{ q }}</option>
                             {% endfor %}
                         </select>
                     </div>
