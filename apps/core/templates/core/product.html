@@ -70,9 +70,8 @@
     .review-form-box h5 { margin-bottom: 15px; }
     .star-input { display: flex; gap: 4px; margin-bottom: 12px; }
     .star-input label { font-size: 28px; color: #ddd; cursor: pointer; transition: color .15s; }
-    .star-input input { display: none; }
-    .star-input label:hover, .star-input label:hover ~ label { color: #de7921; }
-    .star-input input:checked ~ label { color: #de7921; }
+    .star-input label.active { color: #de7921; }
+    .star-input input { position: absolute; opacity: 0; pointer-events: none; }
     .no-reviews { text-align: center; padding: 30px; color: #999; font-size: 15px; }
 
     /* Q&A Section */
@@ -276,10 +275,10 @@
                 <div class="mb-3">
                     <label class="form-label" style="font-size:13px;font-weight:600;">Your Rating</label>
                     <div class="star-input" id="star-input">
-                        {% for i in "54321" %}
+                        {% for i in "12345" %}
                         <span>
                             <input type="radio" name="rating" value="{{ i }}" id="star{{ i }}" {% if i == "5" %}checked{% endif %}>
-                            <label for="star{{ i }}" data-value="{{ i }}">&#9733;</label>
+                            <label for="star{{ i }}" data-value="{{ i }}" aria-label="{{ i }} star{{ i|pluralize }}">&#9733;</label>
                         </span>
                         {% endfor %}
                     </div>
@@ -392,21 +391,26 @@
     const container = document.getElementById('star-input');
     if (!container) return;
     const labels = container.querySelectorAll('label');
+    const inputs = container.querySelectorAll('input[name="rating"]');
+    function paint(val) {
+        labels.forEach(function(l) {
+            l.classList.toggle('active', parseInt(l.dataset.value, 10) <= val);
+        });
+    }
+    function syncChecked() {
+        const checked = container.querySelector('input:checked');
+        paint(checked ? parseInt(checked.value, 10) : 0);
+    }
     labels.forEach(function(label) {
         label.addEventListener('mouseenter', function() {
-            const val = parseInt(this.dataset.value);
-            labels.forEach(function(l) {
-                l.style.color = parseInt(l.dataset.value) <= val ? '#de7921' : '#ddd';
-            });
+            paint(parseInt(this.dataset.value, 10));
         });
     });
-    container.addEventListener('mouseleave', function() {
-        const checked = container.querySelector('input:checked');
-        const checkedVal = checked ? parseInt(checked.value) : 0;
-        labels.forEach(function(l) {
-            l.style.color = parseInt(l.dataset.value) <= checkedVal ? '#de7921' : '#ddd';
-        });
+    inputs.forEach(function(input) {
+        input.addEventListener('change', syncChecked);
     });
+    container.addEventListener('mouseleave', syncChecked);
+    syncChecked();
 })();
 </script>
 {% endblock %}
