@@ -1,4 +1,6 @@
+import hashlib
 import time
+from django.core.cache import cache
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth import logout, login, authenticate
@@ -14,6 +16,48 @@ from apps.cart.views import merge_session_cart
 # Rate limiting constants
 MAX_LOGIN_ATTEMPTS = 5
 LOGIN_COOLDOWN_SECONDS = 300  # 5 minutes
+
+
+def _rate_limit_keys(request, username=''):
+    ip = request.META.get('REMOTE_ADDR', 'unknown')
+    ip_hash = hashlib.sha256(ip.encode('utf-8')).hexdigest()[:24]
+    keys = [f'login_rl_ip:{ip_hash}']
+    if username:
+        user_hash = hashlib.sha256(f'{ip}:{username.lower()}'.encode('utf-8')).hexdigest()[:24]
+        keys.append(f'login_rl_user:{user_hash}')
+    return keys
+
+
+def _get_lockout_remaining(keys):
+    now = time.time()
+    max_until = 0
+    for key in keys:
+        state = cache.get(key) or {}
+        until = state.get('lockout_until', 0)
+        if until > max_until:
+            max_until = until
+    return max(0, int(max_until - now)) if max_until > now else 0
+
+
+def _record_failed_login(keys):
+    attempts_left = MAX_LOGIN_ATTEMPTS
+    locked = False
+    for key in keys:
+        state = cache.get(key) or {'attempts': 0, 'lockout_until': 0}
+        attempts = state.get('attempts', 0) + 1
+        lockout_until = 0
+        if attempts >= MAX_LOGIN_ATTEMPTS:
+            lockout_until = time.time() + LOGIN_COOLDOWN_SECONDS
+            locked = True
+        else:
+            attempts_left = min(attempts_left, MAX_LOGIN_ATTEMPTS - attempts)
+        cache.set(key, {'attempts': attempts, 'lockout_until': lockout_until}, LOGIN_COOLDOWN_SECONDS)
+    return locked, attempts_left
+
+
+def _clear_login_rate_limit(keys):
+    for key in keys:
+        cache.delete(key)
 
 
 @login_required
@@ -54,14 +98,13 @@ def login_view(request):
     if request.user.is_authenticated:
         return redirect('accounts:dashboard')
 
-    # --- Rate limiting ---
-    attempts = request.session.get('login_attempts', 0)
-    lockout_until = request.session.get('login_lockout_until', 0)
+    raw_username = request.POST.get('username', '').strip() if request.method == 'POST' else ''
+    rl_keys = _rate_limit_keys(request, raw_username)
+    remaining_lockout = _get_lockout_remaining(rl_keys)
 
-    if lockout_until and time.time() < lockout_until:
-        remaining = int(lockout_until - time.time())
-        minutes = remaining // 60
-        seconds = remaining % 60
+    if remaining_lockout > 0:
+        minutes = remaining_lockout // 60
+        seconds = remaining_lockout % 60
         messages.error(
             request,
             f'Too many failed attempts. Please try again in {minutes}m {seconds}s.'
@@ -70,7 +113,7 @@ def login_view(request):
             'form': SafeLoginForm(),
             'next': request.GET.get('next', ''),
             'locked_out': True,
-        })
+        }, status=429)
 
     if request.method == 'POST':
         form = SafeLoginForm(request, data=request.POST)
@@ -86,9 +129,8 @@ def login_view(request):
                 request.session.cycle_key()
                 merge_session_cart(old_session_key, user)
 
-                # Reset rate limiting on success
-                request.session.pop('login_attempts', None)
-                request.session.pop('login_lockout_until', None)
+                # Reset cache-backed rate limiting on success
+                _clear_login_rate_limit(rl_keys)
 
                 messages.info(request, f"You are now logged in as {username}.")
 
@@ -101,37 +143,18 @@ def login_view(request):
                 ):
                     return redirect(next_url)
                 return redirect('core:home')
-            else:
-                # Increment failed attempts
-                attempts += 1
-                request.session['login_attempts'] = attempts
-                if attempts >= MAX_LOGIN_ATTEMPTS:
-                    request.session['login_lockout_until'] = time.time() + LOGIN_COOLDOWN_SECONDS
-                    messages.error(
-                        request,
-                        f'Too many failed attempts. Account locked for {LOGIN_COOLDOWN_SECONDS // 60} minutes.'
-                    )
-                else:
-                    remaining = MAX_LOGIN_ATTEMPTS - attempts
-                    messages.error(
-                        request,
-                        f"Invalid username or password. {remaining} attempt(s) remaining."
-                    )
+
+        locked, attempts_left = _record_failed_login(rl_keys)
+        if locked:
+            messages.error(
+                request,
+                f'Too many failed attempts. Account locked for {LOGIN_COOLDOWN_SECONDS // 60} minutes.'
+            )
         else:
-            attempts += 1
-            request.session['login_attempts'] = attempts
-            if attempts >= MAX_LOGIN_ATTEMPTS:
-                request.session['login_lockout_until'] = time.time() + LOGIN_COOLDOWN_SECONDS
-                messages.error(
-                    request,
-                    f'Too many failed attempts. Account locked for {LOGIN_COOLDOWN_SECONDS // 60} minutes.'
-                )
-            else:
-                remaining = MAX_LOGIN_ATTEMPTS - attempts
-                messages.error(
-                    request,
-                    f"Invalid username or password. {remaining} attempt(s) remaining."
-                )
+            messages.error(
+                request,
+                f"Invalid username or password. {attempts_left} attempt(s) remaining."
+            )
     else:
         form = SafeLoginForm()
 
