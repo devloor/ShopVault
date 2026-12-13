@@ -74,14 +74,20 @@
     <div class="search-layout">
         <!-- SIDEBAR FILTERS -->
         <aside class="search-sidebar">
+            {% if has_active_filters %}
+            <div class="mb-3">
+                <a href="?q={{ query|urlencode }}&sort={{ selected_sort|urlencode }}" class="btn btn-sm btn-outline-secondary w-100">Clear all filters</a>
+            </div>
+            {% endif %}
+
             <!-- Category Filter -->
             <div class="filter-group">
                 <h5>Department</h5>
-                <a href="?q={{ query }}&sort={{ selected_sort }}" class="filter-link {% if not selected_category %}active{% endif %}">
+                <a href="?{{ qs_no_cat }}" class="filter-link {% if not selected_category %}active{% endif %}">
                     {% if not selected_category %}<b>&rsaquo; All Departments</b>{% else %}&lsaquo; All Departments{% endif %}
                 </a>
                 {% for cat in categories %}
-                <a href="?q={{ query }}&cat={{ cat.slug }}&sort={{ selected_sort }}&price_min={{ price_min }}&price_max={{ price_max }}"
+                <a href="?{% if qs_no_cat %}{{ qs_no_cat }}&{% endif %}cat={{ cat.slug|urlencode }}"
                    class="filter-link {% if selected_category == cat.slug %}active{% endif %}" style="margin-left: 10px;">
                     {{ cat.name }} {% if cat.product_count is not None %}({{ cat.product_count }}){% endif %}
                 </a>
@@ -92,20 +98,21 @@
                 <input type="hidden" name="q" value="{{ query }}">
                 <input type="hidden" name="cat" value="{{ selected_category }}">
                 <input type="hidden" name="sort" value="{{ selected_sort }}">
+                {% if rating_filter %}<input type="hidden" name="rating" value="{{ rating_filter }}">{% endif %}
 
                 <!-- Rating -->
                 <div class="filter-group">
                     <h5>Avg. Customer Review</h5>
-                    <a href="?q={{ query|urlencode }}&cat={{ selected_category|urlencode }}&rating=4&sort={{ selected_sort|urlencode }}" class="filter-link star-filter {% if rating_filter == '4' %}active{% endif %}">
+                    <a href="?{% if qs_no_rating %}{{ qs_no_rating }}&{% endif %}rating=4" class="filter-link star-filter {% if rating_filter == '4' %}active{% endif %}">
                         &#9733;&#9733;&#9733;&#9733;&#9734; & Up
                     </a>
-                    <a href="?q={{ query|urlencode }}&cat={{ selected_category|urlencode }}&rating=3&sort={{ selected_sort|urlencode }}" class="filter-link star-filter {% if rating_filter == '3' %}active{% endif %}">
+                    <a href="?{% if qs_no_rating %}{{ qs_no_rating }}&{% endif %}rating=3" class="filter-link star-filter {% if rating_filter == '3' %}active{% endif %}">
                         &#9733;&#9733;&#9733;&#9734;&#9734; & Up
                     </a>
-                    <a href="?q={{ query|urlencode }}&cat={{ selected_category|urlencode }}&rating=2&sort={{ selected_sort|urlencode }}" class="filter-link star-filter {% if rating_filter == '2' %}active{% endif %}">
+                    <a href="?{% if qs_no_rating %}{{ qs_no_rating }}&{% endif %}rating=2" class="filter-link star-filter {% if rating_filter == '2' %}active{% endif %}">
                         &#9733;&#9733;&#9734;&#9734;&#9734; & Up
                     </a>
-                    <a href="?q={{ query|urlencode }}&cat={{ selected_category|urlencode }}&rating=1&sort={{ selected_sort|urlencode }}" class="filter-link star-filter {% if rating_filter == '1' %}active{% endif %}">
+                    <a href="?{% if qs_no_rating %}{{ qs_no_rating }}&{% endif %}rating=1" class="filter-link star-filter {% if rating_filter == '1' %}active{% endif %}">
                         &#9733;&#9734;&#9734;&#9734;&#9734; & Up
                     </a>
                 </div>
@@ -169,11 +176,11 @@
                 <div class="d-flex align-items-center gap-2">
                     <label for="search-sort" style="font-size:13px;">Sort by:</label>
                     <select id="search-sort" aria-label="Sort search results" onchange="window.location.href=this.value">
-                        <option value="?q={{ query }}&cat={{ selected_category }}&sort=relevance" {% if selected_sort == 'relevance' %}selected{% endif %}>Relevance</option>
-                        <option value="?q={{ query }}&cat={{ selected_category }}&sort=price_low" {% if selected_sort == 'price_low' %}selected{% endif %}>Price: Low to High</option>
-                        <option value="?q={{ query }}&cat={{ selected_category }}&sort=price_high" {% if selected_sort == 'price_high' %}selected{% endif %}>Price: High to Low</option>
-                        <option value="?q={{ query }}&cat={{ selected_category }}&sort=rating" {% if selected_sort == 'rating' %}selected{% endif %}>Avg. Customer Review</option>
-                        <option value="?q={{ query }}&cat={{ selected_category }}&sort=newest" {% if selected_sort == 'newest' %}selected{% endif %}>Newest Arrivals</option>
+                        <option value="?{% if qs_no_sort %}{{ qs_no_sort }}&{% endif %}sort=relevance" {% if selected_sort == 'relevance' %}selected{% endif %}>Relevance</option>
+                        <option value="?{% if qs_no_sort %}{{ qs_no_sort }}&{% endif %}sort=price_low" {% if selected_sort == 'price_low' %}selected{% endif %}>Price: Low to High</option>
+                        <option value="?{% if qs_no_sort %}{{ qs_no_sort }}&{% endif %}sort=price_high" {% if selected_sort == 'price_high' %}selected{% endif %}>Price: High to Low</option>
+                        <option value="?{% if qs_no_sort %}{{ qs_no_sort }}&{% endif %}sort=rating" {% if selected_sort == 'rating' %}selected{% endif %}>Avg. Customer Review</option>
+                        <option value="?{% if qs_no_sort %}{{ qs_no_sort }}&{% endif %}sort=newest" {% if selected_sort == 'newest' %}selected{% endif %}>Newest Arrivals</option>
                     </select>
                 </div>
             </div>
@@ -218,17 +225,17 @@
             <nav class="pagination-wrap">
                 <ul class="pagination">
                     {% if products.has_previous %}
-                    <li class="page-item"><a class="page-link" href="?q={{ query }}&cat={{ selected_category }}&sort={{ selected_sort }}&page={{ products.previous_page_number }}">‹ Prev</a></li>
+                    <li class="page-item"><a class="page-link" href="?{% if qs_no_page %}{{ qs_no_page }}&{% endif %}page={{ products.previous_page_number }}">‹ Prev</a></li>
                     {% endif %}
                     {% for num in products.paginator.page_range %}
                         {% if products.number == num %}
                         <li class="page-item active"><span class="page-link">{{ num }}</span></li>
                         {% elif num > products.number|add:"-3" and num < products.number|add:"3" %}
-                        <li class="page-item"><a class="page-link" href="?q={{ query }}&cat={{ selected_category }}&sort={{ selected_sort }}&page={{ num }}">{{ num }}</a></li>
+                        <li class="page-item"><a class="page-link" href="?{% if qs_no_page %}{{ qs_no_page }}&{% endif %}page={{ num }}">{{ num }}</a></li>
                         {% endif %}
                     {% endfor %}
                     {% if products.has_next %}
-                    <li class="page-item"><a class="page-link" href="?q={{ query }}&cat={{ selected_category }}&sort={{ selected_sort }}&page={{ products.next_page_number }}">Next ›</a></li>
+                    <li class="page-item"><a class="page-link" href="?{% if qs_no_page %}{{ qs_no_page }}&{% endif %}page={{ products.next_page_number }}">Next ›</a></li>
                     {% endif %}
                 </ul>
             </nav>

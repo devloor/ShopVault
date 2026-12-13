@@ -107,6 +107,18 @@ def product_detail(request, pk):
     })
 
 
+def _build_query_string(query_dict, exclude=(), **overrides):
+    params = query_dict.copy()
+    for key in exclude:
+        params.pop(key, None)
+    for key, val in overrides.items():
+        if val in ('', None):
+            params.pop(key, None)
+        else:
+            params[key] = str(val)
+    return params.urlencode()
+
+
 def search(request):
     query = request.GET.get('q', '').strip()
     category_slug = request.GET.get('cat', '')
@@ -178,6 +190,14 @@ def search(request):
     products = paginator.get_page(page)
     categories = Category.objects.annotate(product_count=Count('products'))
 
+    qs_no_cat = _build_query_string(request.GET, exclude=('cat', 'page'))
+    qs_no_rating = _build_query_string(request.GET, exclude=('rating', 'page'))
+    qs_no_sort = _build_query_string(request.GET, exclude=('sort', 'page'))
+    qs_no_page = _build_query_string(request.GET, exclude=('page',))
+    has_active_filters = bool(
+        category_slug or price_min or price_max or brand_filter or rating_filter or in_stock == '1'
+    )
+
     return render(request, 'core/search.html', {
         'products': products,
         'query': query,
@@ -193,6 +213,11 @@ def search(request):
         'all_brands': all_brands,
         'rating_filter': rating_filter,
         'in_stock': in_stock,
+        'qs_no_cat': qs_no_cat,
+        'qs_no_rating': qs_no_rating,
+        'qs_no_sort': qs_no_sort,
+        'qs_no_page': qs_no_page,
+        'has_active_filters': has_active_filters,
     })
 
 
