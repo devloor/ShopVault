@@ -6,7 +6,8 @@ from django.db.models import F
 from decimal import Decimal
 from apps.cart.views import _get_cart
 from apps.products.models import Product
-from .models import Order, OrderItem
+from apps.accounts.models import Address
+from .models import Order, OrderItem, OrderStatusUpdate
 from .forms import CheckoutForm
 
 
@@ -18,6 +19,8 @@ def checkout(request):
     if not items:
         messages.warning(request, 'Your cart is empty.')
         return redirect('cart:cart')
+
+    saved_addresses = Address.objects.filter(user=request.user)
 
     if request.method == 'POST':
         form = CheckoutForm(request.POST)
@@ -49,6 +52,7 @@ def checkout(request):
                         'form': form,
                         'cart': cart,
                         'items': items,
+                        'saved_addresses': saved_addresses,
                     })
 
                 # Recalculate total from actual locked prices
@@ -76,6 +80,12 @@ def checkout(request):
                     total_amount=calculated_total,
                 )
 
+                OrderStatusUpdate.objects.create(
+                    order=order,
+                    status='pending',
+                    note='Order placed',
+                )
+
                 for data in order_items_data:
                     OrderItem.objects.create(order=order, **data)
                     # SECURITY FIX: Use F() expression for atomic stock deduction
@@ -92,16 +102,28 @@ def checkout(request):
             messages.success(request, 'Your order has been placed successfully!')
             return redirect('orders:confirmation', order_id=order.pk)
     else:
+        default_addr = saved_addresses.first()
         initial = {
             'email': request.user.email,
-            'full_name': f"{request.user.first_name} {request.user.last_name}".strip(),
+            'full_name': (
+                default_addr.full_name
+                if default_addr
+                else f"{request.user.first_name} {request.user.last_name}".strip()
+            ),
         }
+        if default_addr:
+            initial.update({
+                'address': default_addr.street_address,
+                'city': default_addr.city,
+                'postal_code': default_addr.postal_code,
+            })
         form = CheckoutForm(initial=initial)
 
     return render(request, 'orders/checkout.html', {
         'form': form,
         'cart': cart,
         'items': items,
+        'saved_addresses': saved_addresses,
     })
 
 

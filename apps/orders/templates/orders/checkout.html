@@ -35,6 +35,24 @@
                 {% csrf_token %}
                 <div class="form-section">
                     <h4>Shipping address</h4>
+                    {% if saved_addresses %}
+                    <div class="mb-3">
+                        <label for="saved-address-select" class="form-label" style="font-size:13px;font-weight:700;">Use a saved address</label>
+                        <select id="saved-address-select" class="form-select form-select-sm">
+                            <option value="">-- Select saved address --</option>
+                            {% for addr in saved_addresses %}
+                            <option value="{{ addr.pk }}"
+                                    data-full-name="{{ addr.full_name }}"
+                                    data-address="{{ addr.street_address }}"
+                                    data-city="{{ addr.city }}"
+                                    data-postal="{{ addr.postal_code }}"
+                                    {% if forloop.first %}selected{% endif %}>
+                                {{ addr.label }}: {{ addr.full_name }} ? {{ addr.street_address }}, {{ addr.city }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    {% endif %}
                     <div class="form-group">
                         <label>Full name</label>
                         {{ form.full_name }}
@@ -99,4 +117,24 @@
         </div>
     </div>
 </div>
+{% if saved_addresses %}
+<script>
+(function() {
+    var sel = document.getElementById('saved-address-select');
+    if (!sel) return;
+    sel.addEventListener('change', function() {
+        var opt = this.options[this.selectedIndex];
+        if (!opt || !opt.value) return;
+        var setVal = function(id, val) {
+            var el = document.getElementById(id);
+            if (el && val !== undefined) el.value = val;
+        };
+        setVal('id_full_name', opt.dataset.fullName);
+        setVal('id_address', opt.dataset.address);
+        setVal('id_city', opt.dataset.city);
+        setVal('id_postal_code', opt.dataset.postal);
+    });
+})();
+</script>
+{% endif %}
 {% endblock %}
