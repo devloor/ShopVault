@@ -36,13 +36,21 @@
             </a>
             <div class="cart-item-details">
                 <div class="cart-item-title"><a href="{% url 'core:product' item.product.pk %}">{{ item.product.title }}</a></div>
+                {% if item.product.stock <= 0 %}
+                <div class="cart-item-stock text-danger fw-semibold">Out of Stock</div>
+                {% elif item.quantity > item.product.stock %}
+                <div class="cart-item-stock text-warning fw-semibold">Only {{ item.product.stock }} left in stock (reduce quantity)</div>
+                {% elif item.product.stock <= 5 %}
+                <div class="cart-item-stock text-warning">Only {{ item.product.stock }} left in stock</div>
+                {% else %}
                 <div class="cart-item-stock">In Stock</div>
+                {% endif %}
                 <div class="cart-item-unit">${{ item.product.price }} each</div>
                 <div class="cart-item-price">${{ item.subtotal }}</div>
                 <div class="cart-item-actions">
                     <form method="POST" action="{% url 'cart:update' item.pk %}">
                         {% csrf_token %}
-                        <select name="quantity" onchange="this.form.submit()">
+                        <select name="quantity" aria-label="Quantity for {{ item.product.title }}" onchange="this.form.submit()">
                             {% for q in qty_range %}
                             <option value="{{ q }}" {% if q == item.quantity %}selected{% endif %}>
                                 Qty: {{ q }}
