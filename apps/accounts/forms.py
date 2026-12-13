@@ -83,12 +83,6 @@ class SafeRegistrationForm(UserCreationForm):
 
     def clean_username(self):
         username = self.cleaned_data.get('username', '').strip()
-        dangerous = re.compile(
-            r"(--|;|'|\"|<|>|script|select|insert|update|delete|drop|union|exec)",
-            re.IGNORECASE
-        )
-        if dangerous.search(username):
-            raise forms.ValidationError('Username contains invalid characters.')
         if User.objects.filter(username__iexact=username).exists():
             raise forms.ValidationError('This username is already taken.')
         return username
@@ -147,18 +141,15 @@ class SafeLoginForm(AuthenticationForm):
     )
 
     def clean_username(self):
-        username = self.cleaned_data.get('username', '').strip()
-        dangerous = re.compile(
-            r"(--|;|'|\"|<|>|script|select|insert|update|delete|drop|union|exec)",
-            re.IGNORECASE
-        )
-        if dangerous.search(username):
-            raise forms.ValidationError('Username contains invalid characters.')
-        return username
+        return self.cleaned_data.get('username', '').strip()
 
 
 class UserProfileForm(forms.Form):
     """Form for editing user profile information."""
+    def __init__(self, *args, user=None, **kwargs):
+        self.user = user
+        super().__init__(*args, **kwargs)
+
     first_name = forms.CharField(
         max_length=30, required=False,
         widget=forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'First name'}),
@@ -182,6 +173,15 @@ class UserProfileForm(forms.Form):
         required=False,
         widget=forms.DateInput(attrs={'class': 'form-control', 'type': 'date'}),
     )
+
+    def clean_email(self):
+        email = self.cleaned_data.get('email', '').strip().lower()
+        qs = User.objects.filter(email__iexact=email)
+        if self.user is not None:
+            qs = qs.exclude(pk=self.user.pk)
+        if qs.exists():
+            raise forms.ValidationError('An account with this email already exists.')
+        return email
 
 
 class AddressForm(forms.Form):

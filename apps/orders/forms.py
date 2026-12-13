@@ -78,21 +78,10 @@ class CheckoutForm(forms.Form):
     )
 
     def clean_full_name(self):
-        name = self.cleaned_data.get('full_name', '').strip()
-        dangerous = re.compile(
-            r"(--|;|'|\"|<|>|script|select|insert|update|delete|drop|union|exec)",
-            re.IGNORECASE
-        )
-        if dangerous.search(name):
-            raise forms.ValidationError('Name contains invalid characters.')
-        return name
+        return self.cleaned_data.get('full_name', '').strip()
 
     def clean_address(self):
-        address = self.cleaned_data.get('address', '').strip()
-        dangerous = re.compile(r"(<script|javascript:|on\w+=)", re.IGNORECASE)
-        if dangerous.search(address):
-            raise forms.ValidationError('Address contains invalid characters.')
-        return address
+        return self.cleaned_data.get('address', '').strip()
 
     def clean_city(self):
         city = self.cleaned_data.get('city', '').strip()

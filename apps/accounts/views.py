@@ -218,7 +218,7 @@ def profile_view(request):
     profile, _ = UserProfile.objects.get_or_create(user=request.user)
 
     if request.method == 'POST':
-        form = UserProfileForm(request.POST)
+        form = UserProfileForm(request.POST, user=request.user)
         if form.is_valid():
             # Update User fields
             request.user.first_name = form.cleaned_data['first_name']
