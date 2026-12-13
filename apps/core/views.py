@@ -400,7 +400,6 @@ def admin_dashboard(request):
     # Recent orders
     recent_orders = Order.objects.select_related('user').order_by('-created_at')[:10]
 
-    import json
     context = {
         'total_revenue': total_revenue,
         'month_revenue': month_revenue,
@@ -410,7 +409,7 @@ def admin_dashboard(request):
         'top_products': top_products,
         'new_users_month': new_users_month,
         'total_users': total_users,
-        'revenue_by_day_json': json.dumps(revenue_by_day),
+        'revenue_by_day': revenue_by_day,
         'recent_orders': recent_orders,
     }
     return render(request, 'core/admin_dashboard.html', context)

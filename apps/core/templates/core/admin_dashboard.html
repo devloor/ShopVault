@@ -130,10 +130,12 @@
     </div>
 </div>
 
+{{ revenue_by_day|json_script:"revenue-by-day-data" }}
+{{ status_counts|json_script:"status-counts-data" }}
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 <script>
     // Revenue chart
-    var revData = {{ revenue_by_day_json|safe }};
+    var revData = JSON.parse(document.getElementById('revenue-by-day-data').textContent);
     new Chart(document.getElementById('revenueChart'), {
         type: 'bar',
         data: {
@@ -158,7 +160,7 @@
     });
 
     // Status donut chart
-    var statusData = {{ status_counts|safe }};
+    var statusData = JSON.parse(document.getElementById('status-counts-data').textContent);
     var statusLabels = Object.keys(statusData).map(function(s) { return s.charAt(0).toUpperCase() + s.slice(1); });
     var statusValues = Object.values(statusData);
     var statusColors = {
