@@ -6,6 +6,7 @@ from django.contrib import messages
 from django.views.decorators.http import require_POST, require_GET
 from django.http import JsonResponse
 from django.db.models import Q, Avg, Count, Sum, F
+from django.db.models.functions import TruncDate
 from django.utils import timezone
 from datetime import timedelta
 from apps.products.models import Product, Category, Review, Wishlist, Question, Answer
@@ -356,10 +357,11 @@ def admin_dashboard(request):
     month_start = now.replace(day=1, hour=0, minute=0, second=0, microsecond=0)
     today_start = now.replace(hour=0, minute=0, second=0, microsecond=0)
 
-    # Revenue stats
-    total_revenue = Order.objects.aggregate(total=Sum('total_amount'))['total'] or 0
-    month_revenue = Order.objects.filter(created_at__gte=month_start).aggregate(total=Sum('total_amount'))['total'] or 0
-    today_revenue = Order.objects.filter(created_at__gte=today_start).aggregate(total=Sum('total_amount'))['total'] or 0
+    # Revenue stats (exclude cancelled orders)
+    active_orders = Order.objects.exclude(status='cancelled')
+    total_revenue = active_orders.aggregate(total=Sum('total_amount'))['total'] or 0
+    month_revenue = active_orders.filter(created_at__gte=month_start).aggregate(total=Sum('total_amount'))['total'] or 0
+    today_revenue = active_orders.filter(created_at__gte=today_start).aggregate(total=Sum('total_amount'))['total'] or 0
 
     # Order counts by status
     status_counts = dict(Order.objects.values_list('status').annotate(c=Count('id')).order_by('status'))
@@ -377,18 +379,21 @@ def admin_dashboard(request):
     new_users_month = User.objects.filter(date_joined__gte=month_start).count()
     total_users = User.objects.count()
 
-    # Revenue chart (last 30 days)
+    # Revenue chart (last 30 days) in a single aggregated query
+    window_start = today_start - timedelta(days=29)
+    daily_totals = dict(
+        active_orders.filter(created_at__gte=window_start)
+        .annotate(day=TruncDate('created_at'))
+        .values('day')
+        .annotate(total=Sum('total_amount'))
+        .values_list('day', 'total')
+    )
     revenue_by_day = []
     for i in range(29, -1, -1):
         day = (now - timedelta(days=i)).date()
-        day_start = timezone.make_aware(timezone.datetime.combine(day, timezone.datetime.min.time()))
-        day_end = day_start + timedelta(days=1)
-        day_revenue = Order.objects.filter(
-            created_at__gte=day_start, created_at__lt=day_end
-        ).aggregate(total=Sum('total_amount'))['total'] or 0
         revenue_by_day.append({
             'date': day.strftime('%b %d'),
-            'revenue': float(day_revenue),
+            'revenue': float(daily_totals.get(day) or 0),
         })
 
     # Recent orders
