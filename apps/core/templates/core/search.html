@@ -1,5 +1,7 @@
 {% extends "base.html" %}
 
+{% block title %}{% if query %}Search: {{ query }} ? {% endif %}ShopVault{% endblock %}
+
 {% block content %}
 <style>
     .search-page { max-width: 1400px; margin: 0 auto; padding: 20px; }
@@ -182,7 +184,7 @@
                     <div class="s-card-img-wrap">
                         <a href="{% url 'core:product' product.pk %}">
                             {% if product.thumbnail %}
-                            <img src="{{ product.thumbnail }}" alt="{{ product.title }}">
+                            <img loading="lazy" src="{{ product.thumbnail }}" alt="{{ product.title }}">
                             {% else %}
                             <img src="https://via.placeholder.com/200x180?text=No+Image" alt="{{ product.title }}">
                             {% endif %}

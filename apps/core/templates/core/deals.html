@@ -1,5 +1,7 @@
 {% extends "base.html" %}
 
+{% block title %}Today's Deals ? ShopVault{% endblock %}
+
 {% block content %}
 <style>
     .deals-page { max-width: 1400px; margin: 0 auto; padding: 20px; }
@@ -40,7 +42,7 @@
         <div class="deal-card">
             <span class="deal-tag">Deal of the Day</span>
             <a href="{% url 'core:product' product.pk %}">
-                <img src="{{ product.thumbnail|default:'https://via.placeholder.com/200' }}" alt="{{ product.title }}">
+                <img loading="lazy" src="{{ product.thumbnail|default:'https://via.placeholder.com/200' }}" alt="{{ product.title }}">
             </a>
             <div class="title"><a href="{% url 'core:product' product.pk %}">{{ product.title }}</a></div>
             <div class="stars">

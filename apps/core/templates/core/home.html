@@ -1,5 +1,7 @@
 {% extends "base.html" %}
 
+{% block title %}ShopVault ? Online Shopping{% endblock %}
+
 {% block content %}
 <style>
     /* ===== HERO ===== */
@@ -67,10 +69,10 @@
                 <img src="https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=1500&h=500&fit=crop" class="d-block w-100" alt="Fashion">
             </div>
         </div>
-        <button class="carousel-control-prev" type="button" data-bs-target="#heroCarousel" data-bs-slide="prev">
+        <button class="carousel-control-prev" type="button" data-bs-target="#heroCarousel" data-bs-slide="prev" aria-label="Previous slide">
             <span class="carousel-control-prev-icon"></span>
         </button>
-        <button class="carousel-control-next" type="button" data-bs-target="#heroCarousel" data-bs-slide="next">
+        <button class="carousel-control-next" type="button" data-bs-target="#heroCarousel" data-bs-slide="next" aria-label="Next slide">
             <span class="carousel-control-next-icon"></span>
         </button>
         <div class="sv-hero-fade"></div>
@@ -123,7 +125,7 @@
         <div class="col">
             <div class="sv-prod">
                 <a href="{% url 'core:product' product.pk %}">
-                    <img src="{{ product.thumbnail|default:'https://via.placeholder.com/200' }}" alt="{{ product.title }}">
+                    <img loading="lazy" src="{{ product.thumbnail|default:'https://via.placeholder.com/200' }}" alt="{{ product.title }}">
                 </a>
                 <div class="sv-prod-title"><a href="{% url 'core:product' product.pk %}">{{ product.title }}</a></div>
                 <div class="sv-prod-stars">
@@ -153,7 +155,7 @@
         <div class="col">
             <div class="sv-prod">
                 <a href="{% url 'core:product' product.pk %}">
-                    <img src="{{ product.thumbnail|default:'https://via.placeholder.com/200' }}" alt="{{ product.title }}">
+                    <img loading="lazy" src="{{ product.thumbnail|default:'https://via.placeholder.com/200' }}" alt="{{ product.title }}">
                 </a>
                 <div class="sv-prod-title"><a href="{% url 'core:product' product.pk %}">{{ product.title }}</a></div>
                 <div class="sv-prod-stars">
@@ -182,7 +184,7 @@
         <div class="col">
             <div class="sv-prod">
                 <a href="{% url 'core:product' product.pk %}">
-                    <img src="{{ product.thumbnail|default:'https://via.placeholder.com/200' }}" alt="{{ product.title }}">
+                    <img loading="lazy" src="{{ product.thumbnail|default:'https://via.placeholder.com/200' }}" alt="{{ product.title }}">
                 </a>
                 <div class="sv-prod-title"><a href="{% url 'core:product' product.pk %}">{{ product.title }}</a></div>
                 <div class="sv-prod-stars">

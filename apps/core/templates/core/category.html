@@ -1,5 +1,7 @@
 {% extends "base.html" %}
 
+{% block title %}{{ category.name }} ? ShopVault{% endblock %}
+
 {% block content %}
 <style>
     .cat-container { max-width: 1200px; margin: 30px auto; padding: 0 15px; }
@@ -43,7 +45,7 @@
         <div class="prod-card">
             <a href="{% url 'core:product' product.pk %}">
             {% if product.thumbnail %}
-                <img src="{{ product.thumbnail }}" alt="{{ product.title }}">
+                <img loading="lazy" src="{{ product.thumbnail }}" alt="{{ product.title }}">
             {% else %}
                 <img src="https://via.placeholder.com/200x180?text=No+Image" alt="{{ product.title }}">
             {% endif %}
