@@ -25,80 +25,87 @@ def checkout(request):
     if request.method == 'POST':
         form = CheckoutForm(request.POST)
         if form.is_valid():
-            # SECURITY FIX: Use select_for_update + F() to prevent race conditions
-            with transaction.atomic():
-                # Lock product rows to prevent concurrent overselling
-                product_ids = [item.product_id for item in items]
-                locked_products = {
-                    p.pk: p for p in Product.objects.select_for_update().filter(pk__in=product_ids)
-                }
+            # Atomic stock check + deduction inside transaction (works on SQLite & Postgres)
+            try:
+                with transaction.atomic():
+                    # Lock product rows to prevent concurrent overselling
+                    product_ids = [item.product_id for item in items]
+                    locked_products = {
+                        p.pk: p for p in Product.objects.select_for_update().filter(pk__in=product_ids)
+                    }
 
-                # Validate stock with locked rows
-                stock_errors = []
-                for item in items:
-                    product = locked_products[item.product_id]
-                    if product.stock <= 0:
-                        stock_errors.append(f'"{product.title}" is now out of stock.')
-                    elif item.quantity > product.stock:
-                        stock_errors.append(
-                            f'Only {product.stock} of "{product.title}" available '
-                            f'(you requested {item.quantity}).'
-                        )
+                    # Validate stock with locked rows
+                    stock_errors = []
+                    for item in items:
+                        product = locked_products[item.product_id]
+                        if product.stock <= 0:
+                            stock_errors.append(f'"{product.title}" is now out of stock.')
+                        elif item.quantity > product.stock:
+                            stock_errors.append(
+                                f'Only {product.stock} of "{product.title}" available '
+                                f'(you requested {item.quantity}).'
+                            )
 
-                if stock_errors:
-                    for err in stock_errors:
-                        messages.error(request, err)
-                    return render(request, 'orders/checkout.html', {
-                        'form': form,
-                        'cart': cart,
-                        'items': items,
-                        'saved_addresses': saved_addresses,
-                    })
+                    if stock_errors:
+                        for err in stock_errors:
+                            messages.error(request, err)
+                        return render(request, 'orders/checkout.html', {
+                            'form': form,
+                            'cart': cart,
+                            'items': items,
+                            'saved_addresses': saved_addresses,
+                        })
 
-                # Recalculate total from actual locked prices
-                calculated_total = Decimal('0.00')
-                order_items_data = []
+                    # Recalculate total from actual locked prices
+                    calculated_total = Decimal('0.00')
+                    order_items_data = []
 
-                for item in items:
-                    product = locked_products[item.product_id]
-                    line_total = product.price * item.quantity
-                    calculated_total += line_total
-                    order_items_data.append({
-                        'product': product,
-                        'product_title': product.title,
-                        'price': product.price,
-                        'quantity': item.quantity,
-                    })
+                    for item in items:
+                        product = locked_products[item.product_id]
+                        line_total = product.price * item.quantity
+                        calculated_total += line_total
+                        order_items_data.append({
+                            'product': product,
+                            'product_title': product.title,
+                            'price': product.price,
+                            'quantity': item.quantity,
+                        })
 
-                order = Order.objects.create(
-                    user=request.user,
-                    full_name=form.cleaned_data['full_name'],
-                    email=form.cleaned_data['email'],
-                    address=form.cleaned_data['address'],
-                    city=form.cleaned_data['city'],
-                    postal_code=form.cleaned_data['postal_code'],
-                    total_amount=calculated_total,
-                )
-
-                OrderStatusUpdate.objects.create(
-                    order=order,
-                    status='pending',
-                    note='Order placed',
-                )
-
-                for data in order_items_data:
-                    OrderItem.objects.create(order=order, **data)
-                    # SECURITY FIX: Use F() expression for atomic stock deduction
-                    Product.objects.filter(pk=data['product'].pk).update(
-                        stock=F('stock') - data['quantity']
+                    order = Order.objects.create(
+                        user=request.user,
+                        full_name=form.cleaned_data['full_name'],
+                        email=form.cleaned_data['email'],
+                        address=form.cleaned_data['address'],
+                        city=form.cleaned_data['city'],
+                        postal_code=form.cleaned_data['postal_code'],
+                        total_amount=calculated_total,
                     )
 
-                # Ensure stock never goes negative (safety net)
-                Product.objects.filter(pk__in=product_ids, stock__lt=0).update(stock=0)
+                    OrderStatusUpdate.objects.create(
+                        order=order,
+                        status='pending',
+                        note='Order placed',
+                    )
 
-                # Clear the cart
-                cart.items.all().delete()
+                    for data in order_items_data:
+                        updated = Product.objects.filter(
+                            pk=data['product'].pk,
+                            stock__gte=data['quantity'],
+                        ).update(stock=F('stock') - data['quantity'])
+                        if updated != 1:
+                            raise ValueError(f'Insufficient stock for "{data["product_title"]}".')
+                        OrderItem.objects.create(order=order, **data)
 
+                    # Clear the cart
+                    cart.items.all().delete()
+            except ValueError as exc:
+                messages.error(request, str(exc))
+                return render(request, 'orders/checkout.html', {
+                    'form': form,
+                    'cart': cart,
+                    'items': items,
+                    'saved_addresses': saved_addresses,
+                })
             messages.success(request, 'Your order has been placed successfully!')
             return redirect('orders:confirmation', order_id=order.pk)
     else:
