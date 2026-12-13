@@ -33,7 +33,7 @@ if not SECRET_KEY:
 # SECURITY FIX: Read DEBUG from environment variable
 DEBUG = os.environ.get('DJANGO_DEBUG', 'True').lower() in ('true', '1', 'yes')
 
-ALLOWED_HOSTS = os.environ.get('DJANGO_ALLOWED_HOSTS', 'localhost,127.0.0.1').split(',')
+ALLOWED_HOSTS = [h.strip() for h in os.environ.get('DJANGO_ALLOWED_HOSTS', 'localhost,127.0.0.1').split(',') if h.strip()]
 
 
 # Application definition
@@ -175,7 +175,7 @@ ACCOUNT_SIGNUP_FIELDS = [
     "password2*",
 ]
 SOCIALACCOUNT_AUTO_SIGNUP = True
-SOCIALACCOUNT_LOGIN_ON_GET = True
+SOCIALACCOUNT_LOGIN_ON_GET = False
 
 # Social Auth providers (credentials from .env)
 SOCIALACCOUNT_PROVIDERS = {
