@@ -96,6 +96,7 @@
             event.preventDefault();
             const btn = form.querySelector('button[type="submit"]');
             const originalText = btn ? btn.textContent : '';
+            let updatedLabel = false;
             if (btn) { btn.disabled = true; btn.textContent = isCart ? 'Adding...' : 'Updating...'; }
 
             const formData = new FormData(form);
@@ -107,8 +108,19 @@
                 },
                 body: formData,
             })
-            .then(function(res) { return res.json(); })
+            .then(function(res) {
+                if (res.redirected) {
+                    window.location.href = res.url;
+                    return null;
+                }
+                const contentType = res.headers.get('content-type') || '';
+                if (!res.ok || !contentType.includes('application/json')) {
+                    throw new Error('Unexpected server response');
+                }
+                return res.json();
+            })
             .then(function(data) {
+                if (!data) return;
                 if (data.success) {
                     showToast('✓ ' + data.message, 'success');
                     if (isCart && data.cart_count !== undefined) {
@@ -116,7 +128,10 @@
                     }
                     if (isWishlist && btn) {
                         btn.classList.toggle('active', data.in_wishlist);
-                        btn.textContent = data.button_label || btn.textContent;
+                        if (data.button_label) {
+                            btn.textContent = data.button_label;
+                            updatedLabel = true;
+                        }
                     }
                 } else {
                     showToast('✗ ' + data.message, 'error');
@@ -126,7 +141,12 @@
                 showToast('Something went wrong. Please try again.', 'error');
             })
             .finally(function() {
-                if (btn) { btn.disabled = false; btn.textContent = originalText; }
+                if (btn) {
+                    btn.disabled = false;
+                    if (!updatedLabel) {
+                        btn.textContent = originalText;
+                    }
+                }
             });
         });
     }
