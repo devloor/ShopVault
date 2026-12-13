@@ -10,6 +10,7 @@ from django.db.models.functions import TruncDate
 from django.utils import timezone
 from datetime import timedelta
 from apps.products.models import Product, Category, Review, Wishlist, Question, Answer
+from .utils import safe_referer_redirect
 
 
 def home(request):
@@ -281,7 +282,7 @@ def toggle_wishlist(request, pk):
             'button_label': '♥ In Wishlist' if created else '♡ Add to Wishlist',
             'message': ('Added' if created else 'Removed') + f' "{product.title}" from your wishlist.',
         })
-    return redirect(request.META.get('HTTP_REFERER', 'core:product'))
+    return safe_referer_redirect(request, fallback=product.get_absolute_url())
 
 
 @require_GET

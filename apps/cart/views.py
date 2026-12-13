@@ -3,6 +3,7 @@ from django.contrib import messages
 from django.http import JsonResponse
 from django.views.decorators.http import require_POST
 from apps.products.models import Product
+from apps.core.utils import safe_referer_redirect
 from .models import Cart, CartItem
 
 
@@ -68,7 +69,7 @@ def add_to_cart(request, product_id):
         if is_ajax:
             return JsonResponse({'success': False, 'message': msg})
         messages.error(request, msg)
-        return redirect(request.META.get('HTTP_REFERER', '/'))
+        return safe_referer_redirect(request, fallback='/')
 
     # Validate quantity
     try:
@@ -100,7 +101,7 @@ def add_to_cart(request, product_id):
         })
 
     messages.success(request, msg)
-    return redirect(request.META.get('HTTP_REFERER', '/'))
+    return safe_referer_redirect(request, fallback='/')
 
 
 @require_POST
