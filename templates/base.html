@@ -4,7 +4,7 @@
     {% load static %}
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ShopVault</title>
+    <title>{% block title %}ShopVault{% endblock %}</title>
     <link rel="icon" href="{% static 'favicon.svg' %}" type="image/svg+xml">
     <link rel="icon" href="{% static 'favicon.png' %}" type="image/png">
     <link rel="apple-touch-icon" sizes="180x180" href="{% static 'apple-touch-icon.png' %}">
@@ -144,8 +144,58 @@
         window.suggestionsUrl = "{% url 'core:search_suggestions' %}";
     </script>
 
+    <main class="sv-main">
     {% block content %}
     {% endblock %}
+    </main>
+
+    <!-- ====== FOOTER ====== -->
+    <div class="sv-footer-top">
+        <a href="#" onclick="window.scrollTo({top:0,behavior:'smooth'});return false;">Back to top</a>
+    </div>
+    <footer class="sv-footer">
+        <div class="sv-footer-inner">
+            <div class="sv-footer-col">
+                <h4>Get to Know Us</h4>
+                <a href="{% url 'core:about' %}">About ShopVault</a>
+                <a href="{% url 'core:careers' %}">Careers</a>
+                <a href="{% url 'core:sell' %}">Sell on ShopVault</a>
+                <a href="{% url 'core:advertise' %}">Advertise</a>
+            </div>
+            <div class="sv-footer-col">
+                <h4>Make Money with Us</h4>
+                <a href="{% url 'core:sell' %}">Sell Products</a>
+                <a href="{% url 'core:advertise' %}">Advertise Your Products</a>
+                <a href="{% url 'core:gift_cards' %}">Gift Cards</a>
+            </div>
+            <div class="sv-footer-col">
+                <h4>Shop With Us</h4>
+                <a href="{% url 'core:deals' %}">Today's Deals</a>
+                <a href="{% url 'core:gift_cards' %}">Gift Cards</a>
+                <a href="{% url 'cart:cart' %}">Your Cart</a>
+                {% if user.is_authenticated %}
+                <a href="{% url 'accounts:dashboard' %}">Your Account</a>
+                {% else %}
+                <a href="{% url 'accounts:register' %}">Create Account</a>
+                {% endif %}
+            </div>
+            <div class="sv-footer-col">
+                <h4>Let Us Help You</h4>
+                <a href="{% url 'core:customer_service' %}">Customer Service</a>
+                <a href="{% url 'core:customer_service' %}">Returns & Refunds</a>
+                <a href="{% url 'core:privacy' %}">Privacy Notice</a>
+                <a href="{% url 'core:conditions' %}">Conditions of Use</a>
+            </div>
+        </div>
+    </footer>
+    <div class="sv-footer-bottom">
+        <div style="margin-bottom:8px;">
+            <a href="{% url 'core:conditions' %}">Conditions of Use</a>
+            <a href="{% url 'core:privacy' %}">Privacy Notice</a>
+            <a href="{% url 'core:customer_service' %}">Help</a>
+        </div>
+        &copy; 2026 ShopVault. All rights reserved.
+    </div>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <script src="{% static 'js/base.js' %}"></script>

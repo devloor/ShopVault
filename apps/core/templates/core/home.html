@@ -46,23 +46,6 @@
     .sv-prod-price { font-size: 16px; font-weight: 700; color: #0F1111; }
     .sv-prod .btn-warning { font-size: 12px; border-radius: 20px; }
 
-    /* ===== FOOTER ===== */
-    .sv-footer-top { background: #37475a; text-align: center; padding: 14px; }
-    .sv-footer-top a { color: #fff; text-decoration: none; font-size: 13px; }
-    .sv-footer-top a:hover { text-decoration: underline; }
-    .sv-footer {
-        background: #232f3e; color: #ddd; padding: 40px 20px 20px;
-    }
-    .sv-footer-inner { max-width: 1000px; margin: 0 auto; display: flex; flex-wrap: wrap; gap: 40px; justify-content: space-between; }
-    .sv-footer-col h4 { color: #fff; font-size: 15px; font-weight: 700; margin-bottom: 10px; }
-    .sv-footer-col a { display: block; color: #ddd; text-decoration: none; font-size: 13px; line-height: 2; }
-    .sv-footer-col a:hover { color: #fff; text-decoration: underline; }
-    .sv-footer-bottom {
-        background: #131921; color: #999; text-align: center;
-        padding: 16px; font-size: 12px;
-    }
-    .sv-footer-bottom a { color: #ddd; text-decoration: none; margin: 0 8px; }
-
     @media (max-width: 768px) {
         .sv-hero .carousel-item, .sv-hero .carousel-item img { height: 280px; }
         .sv-grid { margin-top: -120px; }
@@ -219,51 +202,4 @@
 </div>
 {% endif %}
 
-<!-- ====== FOOTER ====== -->
-<div class="sv-footer-top">
-    <a href="#" onclick="window.scrollTo({top:0,behavior:'smooth'});return false;">Back to top</a>
-</div>
-<footer class="sv-footer">
-    <div class="sv-footer-inner">
-        <div class="sv-footer-col">
-            <h4>Get to Know Us</h4>
-            <a href="{% url 'core:about' %}">About ShopVault</a>
-            <a href="{% url 'core:careers' %}">Careers</a>
-            <a href="{% url 'core:sell' %}">Sell on ShopVault</a>
-            <a href="{% url 'core:advertise' %}">Advertise</a>
-        </div>
-        <div class="sv-footer-col">
-            <h4>Make Money with Us</h4>
-            <a href="{% url 'core:sell' %}">Sell Products</a>
-            <a href="{% url 'core:advertise' %}">Advertise Your Products</a>
-            <a href="{% url 'core:gift_cards' %}">Gift Cards</a>
-        </div>
-        <div class="sv-footer-col">
-            <h4>Shop With Us</h4>
-            <a href="{% url 'core:deals' %}">Today's Deals</a>
-            <a href="{% url 'core:gift_cards' %}">Gift Cards</a>
-            <a href="{% url 'cart:cart' %}">Your Cart</a>
-            {% if user.is_authenticated %}
-            <a href="{% url 'accounts:dashboard' %}">Your Account</a>
-            {% else %}
-            <a href="{% url 'accounts:register' %}">Create Account</a>
-            {% endif %}
-        </div>
-        <div class="sv-footer-col">
-            <h4>Let Us Help You</h4>
-            <a href="{% url 'core:customer_service' %}">Customer Service</a>
-            <a href="{% url 'core:customer_service' %}">Returns & Refunds</a>
-            <a href="{% url 'core:privacy' %}">Privacy Notice</a>
-            <a href="{% url 'core:conditions' %}">Conditions of Use</a>
-        </div>
-    </div>
-</footer>
-<div class="sv-footer-bottom">
-    <div style="margin-bottom:8px;">
-        <a href="{% url 'core:conditions' %}">Conditions of Use</a>
-        <a href="{% url 'core:privacy' %}">Privacy Notice</a>
-        <a href="{% url 'core:customer_service' %}">Help</a>
-    </div>
-    &copy; 2026 ShopVault. All rights reserved.
-</div>
 {% endblock %}

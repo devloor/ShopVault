@@ -4,6 +4,12 @@
 
 body {
     background: #eaeded;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+.sv-main {
+    flex: 1;
 }
 
 /* ========== NAVBAR ========== */
@@ -260,3 +266,20 @@ body {
     .sv-cart-label { display: none; }
     .sv-nav-item { padding: 4px; }
 }
+
+/* ========== FOOTER ========== */
+.sv-footer-top { background: #37475a; text-align: center; padding: 14px; margin-top: 30px; }
+.sv-footer-top a { color: #fff; text-decoration: none; font-size: 13px; }
+.sv-footer-top a:hover { text-decoration: underline; }
+.sv-footer {
+    background: #232f3e; color: #ddd; padding: 40px 20px 20px;
+}
+.sv-footer-inner { max-width: 1000px; margin: 0 auto; display: flex; flex-wrap: wrap; gap: 40px; justify-content: space-between; }
+.sv-footer-col h4 { color: #fff; font-size: 15px; font-weight: 700; margin-bottom: 10px; }
+.sv-footer-col a { display: block; color: #ddd; text-decoration: none; font-size: 13px; line-height: 2; }
+.sv-footer-col a:hover { color: #fff; text-decoration: underline; }
+.sv-footer-bottom {
+    background: #131921; color: #999; text-align: center;
+    padding: 16px; font-size: 12px;
+}
+.sv-footer-bottom a { color: #ddd; text-decoration: none; margin: 0 8px; }
