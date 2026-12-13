@@ -87,7 +87,7 @@
     function initAjaxForms() {
         document.addEventListener('submit', function(event) {
             const form = event.target;
-            if (!form.action) return;
+            if (!form.action || form.hasAttribute('data-no-ajax')) return;
             const action = form.action;
             const isCart = action.includes('/cart/add/');
             const isWishlist = action.includes('/wishlist/toggle/') || action.includes('/toggle_wishlist');

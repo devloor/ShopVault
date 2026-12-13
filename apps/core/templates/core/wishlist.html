@@ -57,7 +57,10 @@
                     <button type="submit" class="btn btn-warning btn-sm">Add to Cart</button>
                 </form>
                 {% endif %}
-                <a href="{% url 'core:toggle_wishlist' wish.product.pk %}" class="btn btn-outline-danger btn-sm">Remove</a>
+                <form method="POST" action="{% url 'core:toggle_wishlist' wish.product.pk %}" data-no-ajax>
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-outline-danger btn-sm">Remove</button>
+                </form>
             </div>
             <div style="font-size:12px;color:#999;margin-top:6px;">Added {{ wish.added_at|date:"M j, Y" }}</div>
         </div>
