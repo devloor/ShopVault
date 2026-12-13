@@ -31,23 +31,48 @@
 
     function renderSearchSuggestions(items) {
         if (!window.searchSuggestionsBox) return;
+        window.searchSuggestionsBox.replaceChildren();
         if (!items.length) {
-            window.searchSuggestionsBox.innerHTML = '<div class="empty">No suggestions found.</div>';
+            const empty = document.createElement('div');
+            empty.className = 'empty';
+            empty.textContent = 'No suggestions found.';
+            window.searchSuggestionsBox.appendChild(empty);
             window.searchSuggestionsBox.classList.add('show');
             return;
         }
-        window.searchSuggestionsBox.innerHTML = items.map(function(item) {
-            return '<a href="' + item.url + '"><strong>' + item.title + '</strong>' +
-                (item.brand ? ' <span style="color:#555;font-size:12px;">(' + item.brand + ')</span>' : '') +
-                '<div style="font-size:12px;color:#777;">$' + item.price + '</div></a>';
-        }).join('');
+        items.forEach(function(item) {
+            const link = document.createElement('a');
+            const safeUrl = (typeof item.url === 'string' && item.url.startsWith('/')) ? item.url : '#';
+            link.setAttribute('href', safeUrl);
+
+            const titleEl = document.createElement('strong');
+            titleEl.textContent = item.title || '';
+            link.appendChild(titleEl);
+
+            if (item.brand) {
+                link.appendChild(document.createTextNode(' '));
+                const brandEl = document.createElement('span');
+                brandEl.style.color = '#555';
+                brandEl.style.fontSize = '12px';
+                brandEl.textContent = '(' + item.brand + ')';
+                link.appendChild(brandEl);
+            }
+
+            const priceEl = document.createElement('div');
+            priceEl.style.fontSize = '12px';
+            priceEl.style.color = '#777';
+            priceEl.textContent = '$' + (item.price || '0.00');
+            link.appendChild(priceEl);
+
+            window.searchSuggestionsBox.appendChild(link);
+        });
         window.searchSuggestionsBox.classList.add('show');
     }
 
     function hideSearchSuggestions() {
         if (!window.searchSuggestionsBox) return;
         window.searchSuggestionsBox.classList.remove('show');
-        window.searchSuggestionsBox.innerHTML = '';
+        window.searchSuggestionsBox.replaceChildren();
     }
 
     function initSearchSuggestions() {
