@@ -257,10 +257,9 @@ def toggle_wishlist(request, pk):
     return redirect(request.META.get('HTTP_REFERER', 'core:product'))
 
 
-@login_required
 @require_GET
 def search_suggestions(request):
-    query = request.GET.get('q', '').strip()
+    query = request.GET.get('q', '').strip()[:100]
     suggestions = []
     if query:
         matches = Product.objects.filter(
