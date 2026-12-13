@@ -94,16 +94,16 @@
                 <!-- Rating -->
                 <div class="filter-group">
                     <h5>Avg. Customer Review</h5>
-                    <a href="?q={{ query }}&cat={{ selected_category }}&rating=4&sort={{ selected_sort }}" class="filter-link star-filter">
+                    <a href="?q={{ query|urlencode }}&cat={{ selected_category|urlencode }}&rating=4&sort={{ selected_sort|urlencode }}" class="filter-link star-filter {% if rating_filter == '4' %}active{% endif %}">
                         &#9733;&#9733;&#9733;&#9733;&#9734; & Up
                     </a>
-                    <a href="?q={{ query }}&cat={{ selected_category }}&rating=3&sort={{ selected_sort }}" class="filter-link star-filter">
+                    <a href="?q={{ query|urlencode }}&cat={{ selected_category|urlencode }}&rating=3&sort={{ selected_sort|urlencode }}" class="filter-link star-filter {% if rating_filter == '3' %}active{% endif %}">
                         &#9733;&#9733;&#9733;&#9734;&#9734; & Up
                     </a>
-                    <a href="?q={{ query }}&cat={{ selected_category }}&rating=2&sort={{ selected_sort }}" class="filter-link star-filter">
+                    <a href="?q={{ query|urlencode }}&cat={{ selected_category|urlencode }}&rating=2&sort={{ selected_sort|urlencode }}" class="filter-link star-filter {% if rating_filter == '2' %}active{% endif %}">
                         &#9733;&#9733;&#9734;&#9734;&#9734; & Up
                     </a>
-                    <a href="?q={{ query }}&cat={{ selected_category }}&rating=1&sort={{ selected_sort }}" class="filter-link star-filter">
+                    <a href="?q={{ query|urlencode }}&cat={{ selected_category|urlencode }}&rating=1&sort={{ selected_sort|urlencode }}" class="filter-link star-filter {% if rating_filter == '1' %}active{% endif %}">
                         &#9733;&#9734;&#9734;&#9734;&#9734; & Up
                     </a>
                 </div>
@@ -139,7 +139,7 @@
                     <div class="filter-checkbox">
                         <input type="checkbox" name="in_stock" value="1" id="in_stock"
                                {% if in_stock %}checked{% endif %} onchange="this.form.submit()">
-                        <label for="in_stock">Include Out of Stock</label>
+                        <label for="in_stock">In Stock Only</label>
                     </div>
                 </div>
             </form>
@@ -165,8 +165,8 @@
                     <!-- Optional: View switcher or other controls -->
                 </div>
                 <div class="d-flex align-items-center gap-2">
-                    <label style="font-size:13px;">Sort by:</label>
-                    <select onchange="window.location.href=this.value">
+                    <label for="search-sort" style="font-size:13px;">Sort by:</label>
+                    <select id="search-sort" aria-label="Sort search results" onchange="window.location.href=this.value">
                         <option value="?q={{ query }}&cat={{ selected_category }}&sort=relevance" {% if selected_sort == 'relevance' %}selected{% endif %}>Relevance</option>
                         <option value="?q={{ query }}&cat={{ selected_category }}&sort=price_low" {% if selected_sort == 'price_low' %}selected{% endif %}>Price: Low to High</option>
                         <option value="?q={{ query }}&cat={{ selected_category }}&sort=price_high" {% if selected_sort == 'price_high' %}selected{% endif %}>Price: High to Low</option>
