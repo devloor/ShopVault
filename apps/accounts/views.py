@@ -8,6 +8,7 @@ from django.utils.http import url_has_allowed_host_and_scheme
 from django.core.paginator import Paginator
 from .forms import SafeRegistrationForm, SafeLoginForm
 from apps.orders.models import Order
+from apps.cart.views import merge_session_cart
 
 
 # Rate limiting constants
@@ -78,10 +79,12 @@ def login_view(request):
             password = form.cleaned_data.get('password')
             user = authenticate(username=username, password=password)
             if user is not None:
+                old_session_key = request.session.session_key
                 login(request, user)
 
                 # SECURITY FIX: Rotate session to prevent session fixation
                 request.session.cycle_key()
+                merge_session_cart(old_session_key, user)
 
                 # Reset rate limiting on success
                 request.session.pop('login_attempts', None)
@@ -144,11 +147,13 @@ def register_view(request):
     if request.method == 'POST':
         form = SafeRegistrationForm(request.POST)
         if form.is_valid():
+            old_session_key = request.session.session_key
             user = form.save()
             login(request, user)
 
             # SECURITY FIX: Rotate session after registration+login too
             request.session.cycle_key()
+            merge_session_cart(old_session_key, user)
 
             messages.success(request, "Registration successful. Welcome!")
             return redirect('accounts:dashboard')

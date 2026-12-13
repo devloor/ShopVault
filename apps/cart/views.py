@@ -6,32 +6,43 @@ from apps.products.models import Product
 from .models import Cart, CartItem
 
 
+def merge_session_cart(session_key, user):
+    """Merge an anonymous session cart into the authenticated user's cart."""
+    if not session_key or not user or not user.is_authenticated:
+        return None
+    cart, _ = Cart.objects.get_or_create(user=user)
+    session_carts = Cart.objects.filter(session_key=session_key, user__isnull=True)
+    for session_cart in session_carts:
+        for item in session_cart.items.select_related('product').all():
+            max_allowed = min(30, item.product.stock) if item.product.stock > 0 else 0
+            if max_allowed <= 0:
+                continue
+            existing, created_item = CartItem.objects.get_or_create(
+                cart=cart,
+                product=item.product,
+                defaults={'quantity': min(item.quantity, max_allowed)},
+            )
+            if not created_item:
+                existing.quantity = min(existing.quantity + item.quantity, max_allowed)
+                existing.save()
+        session_cart.delete()
+    return cart
+
+
 def _get_cart(request):
     """Get or create cart for current user/session."""
     if request.user.is_authenticated:
-        cart, created = Cart.objects.get_or_create(user=request.user)
-        # Merge guest session cart into user cart on login
         session_key = request.session.session_key
-        if session_key:
-            try:
-                session_cart = Cart.objects.get(session_key=session_key, user__isnull=True)
-                for item in session_cart.items.all():
-                    existing, created_item = CartItem.objects.get_or_create(
-                        cart=cart,
-                        product=item.product,
-                        defaults={'quantity': item.quantity}
-                    )
-                    if not created_item and item.quantity > existing.quantity:
-                        existing.quantity = item.quantity
-                        existing.save()
-                session_cart.delete()
-            except Cart.DoesNotExist:
-                pass
+        cart = merge_session_cart(session_key, request.user)
+        if cart is None:
+            cart, _ = Cart.objects.get_or_create(user=request.user)
     else:
         if not request.session.session_key:
             request.session.create()
         session_key = request.session.session_key
-        cart, created = Cart.objects.get_or_create(session_key=session_key)
+        cart = Cart.objects.filter(session_key=session_key, user__isnull=True).first()
+        if cart is None:
+            cart = Cart.objects.create(session_key=session_key)
     return cart
 
 
@@ -62,28 +73,24 @@ def add_to_cart(request, product_id):
     # Validate quantity
     try:
         qty = int(request.POST.get('quantity', 1))
-        if qty < 1:
-            qty = 1
-        if qty > 30:
-            qty = 30
+        qty = max(1, min(30, qty))
     except (ValueError, TypeError):
         qty = 1
 
-    # Don't allow more than available stock
-    if qty > product.stock:
-        qty = product.stock
+    max_allowed = min(30, product.stock)
+    qty = min(qty, max_allowed)
 
     cart_item, created = CartItem.objects.get_or_create(
         cart=cart,
         product=product,
-        defaults={'quantity': qty}
+        defaults={'quantity': qty},
     )
 
     if not created:
-        cart_item.quantity = qty
+        cart_item.quantity = min(cart_item.quantity + qty, max_allowed)
         cart_item.save()
 
-    msg = f'Added "{product.title}" to your cart (Qty: {qty}).'
+    msg = f'Added "{product.title}" to your cart (Qty: {cart_item.quantity}).'
 
     if is_ajax:
         return JsonResponse({
@@ -101,12 +108,15 @@ def update_cart(request, item_id):
     cart = _get_cart(request)
     cart_item = get_object_or_404(CartItem, pk=item_id, cart=cart)
 
+    if cart_item.product.stock <= 0:
+        product_title = cart_item.product.title
+        cart_item.delete()
+        messages.warning(request, f'Removed "{product_title}" because it is out of stock.')
+        return redirect('cart:cart')
+
     try:
         qty = int(request.POST.get('quantity', 1))
-        if qty < 1:
-            qty = 1
-        if qty > 30:
-            qty = 30
+        qty = max(1, min(30, qty))
     except (ValueError, TypeError):
         qty = 1
 
