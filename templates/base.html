@@ -37,13 +37,21 @@
                 </a>
 
                 <!-- Deliver to -->
+                {% if user.is_authenticated %}
+                <a href="{% url 'accounts:addresses' %}" class="sv-deliver d-none d-lg-flex text-decoration-none" title="Manage delivery addresses">
+                {% else %}
                 <div class="sv-deliver d-none d-lg-flex">
-                    <span class="sv-deliver-icon">📍</span>
+                {% endif %}
+                    <span class="sv-deliver-icon" aria-hidden="true">📍</span>
                     <div class="sv-deliver-text">
                         <span class="sv-deliver-label">Deliver to</span>
-                        <span class="sv-deliver-value">Nigeria</span>
+                        <span class="sv-deliver-value">{{ deliver_to|default:"Nigeria" }}</span>
                     </div>
+                {% if user.is_authenticated %}
+                </a>
+                {% else %}
                 </div>
+                {% endif %}
 
                 <!-- Search bar -->
                 <form action="{% url 'core:search' %}" method="GET" class="sv-search">
