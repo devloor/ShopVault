@@ -14,10 +14,11 @@ This project is a Django-based e-commerce web application inspired by Amazon. It
 ## Virtual Environment
 
 - The Python virtual environment is located in `.venv`
-- Activate it on Windows PowerShell:
+- Activate it on Windows PowerShell and install dependencies:
 
 ```powershell
 & ".\.venv\Scripts\Activate.ps1"
+pip install -r requirements.txt
 ```
 
 - The `.env` file is used to store sensitive configuration such as `DJANGO_SECRET_KEY`, social auth credentials, and other environment variables.
@@ -28,8 +29,8 @@ This project is a Django-based e-commerce web application inspired by Amazon. It
 - `static/css/app.css` now contains the main site styling previously embedded inside `templates/base.html`.
 - `static/favicon.svg` is configured in `templates/base.html` and now loads as the site favicon.
 - A PWA manifest is available at `static/site.webmanifest` for improved mobile support.
- - `static/favicon.png` is available as a PNG fallback favicon.
- - `static/apple-touch-icon.png` is available for Apple touch homescreen icon support.
+- `static/favicon.png` is available as a PNG fallback favicon.
+- `static/apple-touch-icon.png` is available for Apple touch homescreen icon support.
 
 ## Deployment note
 
@@ -65,19 +66,10 @@ Then serve the collected files from the `staticfiles/` directory via your web se
 - Support multiple image thumbnails / gallery view for each product
 - Enhance category faceting for richer filter navigation
 
-## Next Steps
-
-If you want, I can also help with:
-- a security review
-- implementing the Ajax-based cart and wishlist interactions
-- adding product review sorting/filtering
-- building search autocomplete or suggestions
-- improving product metadata and category faceting
-
 ## Run the Project
 
 ```powershell
-& ".\ .venv\Scripts\Activate.ps1"
+& ".\.venv\Scripts\Activate.ps1"
 python manage.py migrate
 python manage.py runserver
 ```
