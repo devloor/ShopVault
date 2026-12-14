@@ -186,10 +186,23 @@
         });
     }
 
+    function initImageFallbacks() {
+        const fallback = 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="600" height="600" viewBox="0 0 600 600"><rect width="600" height="600" fill="#f3f5f8"/><path d="M0 470L210 260l115 115 75-75 200 170v130H0z" fill="#dde3ec"/><circle cx="430" cy="175" r="58" fill="#f4b860"/><text x="300" y="540" text-anchor="middle" font-family="Arial,sans-serif" font-size="28" fill="#697586">ShopVault</text></svg>');
+        document.querySelectorAll('img').forEach(function(image) {
+            image.addEventListener('error', function() {
+                if (image.src !== fallback) {
+                    image.src = fallback;
+                    image.alt = image.alt || 'Product image unavailable';
+                }
+            }, { once: true });
+        });
+    }
+
     function init() {
         initMessages();
         initSearchSuggestions();
         initAjaxForms();
+        initImageFallbacks();
     }
 
     if (document.readyState === 'loading') {

@@ -1,3 +1,37 @@
+/* ========== Premium storefront theme ========== */
+:root {
+    --sv-ink: #10243e;
+    --sv-ink-soft: #1b3553;
+    --sv-blue: #2f6fed;
+    --sv-blue-dark: #2457c5;
+    --sv-gold: #f4b860;
+    --sv-cream: #f7f8fb;
+    --sv-border: #e5e9ef;
+}
+* { font-family: 'Manrope', 'Inter', sans-serif; }
+body { background: var(--sv-cream); color: var(--sv-ink); }
+.sv-topbar { background: var(--sv-ink); box-shadow: 0 2px 14px rgba(16,36,62,.14); }
+.sv-topbar-inner { min-height: 68px; }
+.sv-logo-text { font-family: 'DM Serif Display', serif; font-size: 26px; letter-spacing: -.3px; }
+.sv-logo-text span { color: var(--sv-gold); }
+.sv-bottombar { background: var(--sv-ink-soft); }
+.sv-search { height: 44px; box-shadow: 0 4px 18px rgba(0,0,0,.10); }
+.sv-search select { background: #edf1f6; color: var(--sv-ink); }
+.sv-search button { background: var(--sv-gold); }
+.sv-search button:hover { background: #ffc875; }
+.sv-nav-item, .sv-deliver, .sv-cart, .sv-logo { transition: background .18s ease, border-color .18s ease; }
+.sv-nav-item:hover, .sv-deliver:hover, .sv-cart:hover, .sv-logo:hover { background: rgba(255,255,255,.06); border-color: rgba(255,255,255,.42); }
+.sv-footer-top { background: #203b5a; }
+.sv-footer { background: #10243e; }
+.sv-footer-bottom { background: #091827; }
+.sv-main .btn-warning, .sv-main .btn-primary { border: 0; background: var(--sv-gold); color: var(--sv-ink); font-weight: 800; border-radius: 10px; box-shadow: 0 5px 14px rgba(244,184,96,.18); }
+.sv-main .btn-warning:hover { background: #ffc875; color: var(--sv-ink); }
+.sv-main .btn-primary { background: var(--sv-blue); color: #fff; }
+.sv-main .btn-primary:hover { background: var(--sv-blue-dark); color: #fff; }
+.sv-main .btn-outline-secondary { border-radius: 10px; }
+.sv-main .form-control, .sv-main .form-select { border-color: var(--sv-border); border-radius: 10px; }
+.sv-main .form-control:focus, .sv-main .form-select:focus { border-color: var(--sv-blue); box-shadow: 0 0 0 .22rem rgba(47,111,237,.12); }
+
 * {
     font-family: 'Inter', sans-serif;
 }
