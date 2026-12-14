@@ -43,3 +43,6 @@ static/apple-touch-icon.png
 
 # Node
 node_modules/
+
+# Offline demo credentials
+OFFLINE_CREDENTIALS.txt
