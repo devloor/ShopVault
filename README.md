@@ -1,6 +1,43 @@
-# Amazon-style Django E-commerce Project
+# ShopVault — Django E-commerce Platform
 
-This project is a Django-based e-commerce web application inspired by Amazon. It includes product browsing, search, user accounts, cart and checkout flows, reviews, wishlist features, and order history.
+A professional, Amazon-inspired e-commerce platform built with Django. It includes catalog browsing, search and filtering, product details, guest and authenticated carts, checkout, order tracking, wishlists, reviews, Q&A, account management, and staff analytics.
+
+## Screenshots
+
+### Home and catalog
+
+![ShopVault home page](docs/screenshots/home.png)
+
+### Product detail
+
+![ShopVault product page](docs/screenshots/product.png)
+
+### Shopping cart
+
+![ShopVault cart](docs/screenshots/cart.png)
+
+### Staff analytics dashboard
+
+![ShopVault staff dashboard](docs/screenshots/dashboard.png)
+
+## What I built / what I learned
+
+### What I built
+- A complete Django e-commerce flow from product discovery through checkout and order confirmation.
+- Session-based guest carts with automatic merging into authenticated user carts.
+- Stock-aware cart and checkout logic using database transactions and row locking.
+- User profiles, saved addresses, password changes, wishlists, reviews, and product Q&A.
+- Search suggestions, category filtering, price/rating filters, sorting, and pagination.
+- Staff-only analytics for revenue, order status, top products, recent orders, and customer growth.
+- A responsive storefront, AJAX interactions, toast notifications, and reusable image fallbacks.
+
+### What I learned
+- How to design Django apps around clear ownership between accounts, products, cart, and orders.
+- How to protect sensitive routes and objects with authentication, staff checks, CSRF, and ownership filtering.
+- How transactions and `select_for_update()` help prevent overselling under concurrent checkout.
+- How context processors, template inheritance, and Django forms support maintainable server-rendered UI.
+- How to test login security, cart merging, checkout stock validation, and IDOR protection.
+- How to balance polished visual design with responsive behavior across phone, tablet, and desktop sizes.
 
 ## Project Structure
 
