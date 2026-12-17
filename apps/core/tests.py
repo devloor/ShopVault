@@ -57,12 +57,13 @@ class CoreViewsTests(TestCase):
         self.assertContains(privacy, 'id="cookie-consent"')
         self.assertContains(privacy, 'Analytics and advertising cookies or scripts are not currently active.')
         self.assertContains(privacy, 'Nigeria Data Protection Act 2023')
+        self.assertContains(privacy, 'ShopVault is a portfolio demo, not a live store.')
 
         terms = self.client.get(reverse('core:conditions'))
         self.assertEqual(terms.status_code, 200)
-        self.assertContains(terms, 'Terms of Use')
-        self.assertContains(terms, 'does not process card payments')
-        self.assertContains(terms, 'does not impose mandatory arbitration')
+        self.assertContains(terms, 'Demo Terms of Use')
+        self.assertContains(terms, 'does not process payments')
+        self.assertContains(terms, 'not a contract for a commercial store')
 
     def test_wishlist_remove_requires_post_and_blocks_external_referer(self):
         Wishlist.objects.create(user=self.user, product=self.in_stock)
