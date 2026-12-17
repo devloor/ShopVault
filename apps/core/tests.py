@@ -51,6 +51,19 @@ class CoreViewsTests(TestCase):
         # Global footer is rendered on non-home pages too
         self.assertContains(resp, 'Conditions of Use')
 
+    def test_privacy_and_terms_pages_render_cookie_controls_and_current_practices(self):
+        privacy = self.client.get(reverse('core:privacy'))
+        self.assertEqual(privacy.status_code, 200)
+        self.assertContains(privacy, 'id="cookie-consent"')
+        self.assertContains(privacy, 'Analytics and advertising cookies or scripts are not currently active.')
+        self.assertContains(privacy, 'Nigeria Data Protection Act 2023')
+
+        terms = self.client.get(reverse('core:conditions'))
+        self.assertEqual(terms.status_code, 200)
+        self.assertContains(terms, 'Terms of Use')
+        self.assertContains(terms, 'does not process card payments')
+        self.assertContains(terms, 'does not impose mandatory arbitration')
+
     def test_wishlist_remove_requires_post_and_blocks_external_referer(self):
         Wishlist.objects.create(user=self.user, product=self.in_stock)
         self.client.force_login(self.user)

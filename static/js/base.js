@@ -186,6 +186,92 @@
         });
     }
 
+    function initCookieConsent() {
+        const panel = document.getElementById('cookie-consent');
+        const analyticsInput = document.getElementById('cookie-analytics');
+        const marketingInput = document.getElementById('cookie-marketing');
+        const status = document.getElementById('cookie-consent-status');
+        const settingsButtons = document.querySelectorAll('#open-cookie-settings, #open-cookie-settings-inline');
+        if (!panel || !analyticsInput || !marketingInput || !status) return;
+
+        const storageKey = 'shopvault.cookie-preferences.v1';
+
+        function readPreferences() {
+            let saved;
+            try {
+                saved = window.localStorage.getItem(storageKey);
+            } catch (error) {
+                console.error('Unable to read cookie preferences from browser storage.', error);
+                status.textContent = 'Your browser does not allow preferences to be read. You can still choose for this visit.';
+                status.hidden = false;
+                return null;
+            }
+            if (!saved) return null;
+
+            try {
+                const preferences = JSON.parse(saved);
+                if (
+                    preferences.version !== 1 ||
+                    typeof preferences.analytics !== 'boolean' ||
+                    typeof preferences.marketing !== 'boolean'
+                ) {
+                    console.warn('Saved cookie preferences have an unsupported format.');
+                    return null;
+                }
+                return preferences;
+            } catch (error) {
+                console.error('Unable to parse saved cookie preferences.', error);
+                return null;
+            }
+        }
+
+        function applyPreferences(preferences) {
+            analyticsInput.checked = Boolean(preferences && preferences.analytics);
+            marketingInput.checked = Boolean(preferences && preferences.marketing);
+        }
+
+        function savePreferences(analytics, marketing) {
+            const preferences = {
+                version: 1,
+                analytics: analytics,
+                marketing: marketing,
+                savedAt: new Date().toISOString(),
+            };
+            try {
+                window.localStorage.setItem(storageKey, JSON.stringify(preferences));
+            } catch (error) {
+                console.error('Unable to save cookie preferences to browser storage.', error);
+                status.textContent = 'We could not save your choice. Check your browser storage settings and try again.';
+                status.hidden = false;
+                return;
+            }
+            status.hidden = true;
+            panel.hidden = true;
+        }
+
+        const savedPreferences = readPreferences();
+        applyPreferences(savedPreferences);
+        panel.hidden = Boolean(savedPreferences);
+
+        document.getElementById('cookie-necessary').addEventListener('click', function() {
+            savePreferences(false, false);
+        });
+        document.getElementById('cookie-save').addEventListener('click', function() {
+            savePreferences(analyticsInput.checked, marketingInput.checked);
+        });
+        document.getElementById('cookie-accept-all').addEventListener('click', function() {
+            applyPreferences({ analytics: true, marketing: true });
+            savePreferences(true, true);
+        });
+        settingsButtons.forEach(function(settingsButton) {
+            settingsButton.addEventListener('click', function() {
+                applyPreferences(readPreferences());
+                panel.hidden = false;
+                analyticsInput.focus();
+            });
+        });
+    }
+
     function initImageFallbacks() {
         const fallback = 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="600" height="600" viewBox="0 0 600 600"><rect width="600" height="600" fill="#f3f5f8"/><path d="M0 470L210 260l115 115 75-75 200 170v130H0z" fill="#dde3ec"/><circle cx="430" cy="175" r="58" fill="#f4b860"/><text x="300" y="540" text-anchor="middle" font-family="Arial,sans-serif" font-size="28" fill="#697586">ShopVault</text></svg>');
         document.querySelectorAll('img').forEach(function(image) {
@@ -200,6 +286,7 @@
 
     function init() {
         initMessages();
+        initCookieConsent();
         initSearchSuggestions();
         initAjaxForms();
         initImageFallbacks();

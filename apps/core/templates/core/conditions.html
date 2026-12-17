@@ -1,5 +1,7 @@
 {% extends "base.html" %}
 
+{% block title %}Terms of Use | ShopVault{% endblock %}
+
 {% block content %}
 <style>
     .legal-page { max-width: 800px; margin: 0 auto; padding: 30px 20px; }
@@ -14,50 +16,45 @@
 </style>
 
 <div class="legal-page">
-    <h1>Conditions of Use</h1>
-    <p class="updated">Last updated: February 1, 2026</p>
+    <h1>Terms of Use</h1>
+    <p class="updated">Last updated: December 17, 2026</p>
 
     <div class="toc">
         <strong>Table of Contents</strong>
-        <a href="#welcome">1. Welcome</a>
-        <a href="#privacy">2. Privacy</a>
-        <a href="#account">3. Your Account</a>
-        <a href="#purchases">4. Purchases & Payments</a>
-        <a href="#ip">5. Intellectual Property</a>
-        <a href="#liability">6. Limitation of Liability</a>
-        <a href="#disputes">7. Disputes</a>
+        <a href="#service">1. Using ShopVault</a>
+        <a href="#account">2. Accounts and Security</a>
+        <a href="#orders">3. Products and Orders</a>
+        <a href="#payments">4. Payments</a>
+        <a href="#content">5. Reviews and User Content</a>
+        <a href="#conduct">6. Acceptable Use</a>
+        <a href="#availability">7. Availability and Liability</a>
+        <a href="#law">8. Governing Law and Contact</a>
     </div>
 
-    <h2 id="welcome">1. Welcome to ShopVault</h2>
-    <p>ShopVault provides its services to you subject to the following conditions. By accessing or using ShopVault, you agree to be bound by these conditions. Please read them carefully.</p>
+    <h2 id="service">1. Using ShopVault</h2>
+    <p>These terms apply when you access or use ShopVault. The <a href="{% url 'core:privacy' %}">Privacy Notice</a> explains how information is handled. Cookie choices are managed separately in the cookie preferences panel; necessary cookies remain required for sign-in and form security.</p>
 
-    <h2 id="privacy">2. Privacy</h2>
-    <p>Our Privacy Notice explains how we collect, use, and protect your personal information. By using our services, you consent to our data practices as described in the <a href="{% url 'core:privacy' %}">Privacy Notice</a>.</p>
+    <h2 id="account">2. Accounts and Security</h2>
+    <p>Provide accurate information and keep your sign-in credentials private. You are responsible for activity on your account and should contact Customer Service promptly if you believe it has been used without permission. Do not use another person's account without authorization.</p>
 
-    <h2 id="account">3. Your Account</h2>
-    <p>You are responsible for maintaining the confidentiality of your account and password. You agree to:</p>
-    <ul>
-        <li>Provide accurate, current, and complete information during registration</li>
-        <li>Update your information to keep it accurate and current</li>
-        <li>Be responsible for all activity under your account</li>
-        <li>Notify us immediately of any unauthorized use</li>
-    </ul>
+    <h2 id="orders">3. Products and Orders</h2>
+    <p>Product descriptions, images, prices, and stock are provided for shopping information and may contain errors or change. The checkout confirmation shows the order details recorded by ShopVault. If an item is unavailable or a material listing error is found, ShopVault may contact you to correct or cancel the affected order, subject to applicable consumer rights.</p>
+    <p>Returns, cancellations, and delivery arrangements are subject to the information shown for an order and applicable Nigerian consumer-protection law. Contact Customer Service for assistance; ShopVault should publish a clear operational returns policy before accepting public orders.</p>
 
-    <h2 id="purchases">4. Purchases & Payments</h2>
-    <p>When you place an order, you are making an offer to purchase. We reserve the right to refuse or cancel orders at any time for reasons including product availability, errors in pricing, or suspected fraud.</p>
-    <ul>
-        <li>All prices are shown in USD unless otherwise stated</li>
-        <li>Payment is processed at the time of order placement</li>
-        <li>Applicable taxes are calculated at checkout</li>
-    </ul>
+    <h2 id="payments">4. Payments</h2>
+    <p>The current checkout records an order but does not process card payments or collect payment-card credentials. Do not submit card numbers, security codes, or banking passwords through ShopVault. If payment functionality is added, the payment method and applicable terms should be presented before you place an order.</p>
 
-    <h2 id="ip">5. Intellectual Property</h2>
-    <p>All content on ShopVault, including text, graphics, logos, images, and software, is the property of ShopVault or its content suppliers and is protected by international copyright laws.</p>
+    <h2 id="content">5. Reviews and User Content</h2>
+    <p>Only submit reviews, questions, and answers that you have the right to share. Do not include private information about yourself or another person. ShopVault may remove content that is unlawful, abusive, misleading, or unrelated to the service, subject to applicable law.</p>
 
-    <h2 id="liability">6. Limitation of Liability</h2>
-    <p>ShopVault shall not be liable for any indirect, incidental, special, consequential, or punitive damages arising from your use of our services. Our total liability is limited to the amount you paid for the relevant product or service.</p>
+    <h2 id="conduct">6. Acceptable Use</h2>
+    <p>Do not use ShopVault for unlawful activity, fraud, harassment, unauthorized access, or activity that disrupts the service or compromises another person's account or information. ShopVault may restrict access when reasonably necessary to protect users, the service, or legal rights.</p>
 
-    <h2 id="disputes">7. Disputes</h2>
-    <p>Any dispute or claim relating to ShopVault shall be resolved through binding arbitration. You agree to waive the right to participate in a class action. Questions about these conditions should be directed to <a href="mailto:legal@shopvault.com">legal@shopvault.com</a>.</p>
+    <h2 id="availability">7. Availability and Liability</h2>
+    <p>ShopVault may update, suspend, or discontinue features and does not guarantee uninterrupted availability. Nothing in these terms limits a right or liability that cannot lawfully be limited. To the extent allowed by applicable law, ShopVault is not responsible for indirect losses arising from temporary unavailability or inaccurate third-party content.</p>
+
+    <h2 id="law">8. Governing Law and Contact</h2>
+    <p>These terms are intended for ShopVault's Nigerian operation and are subject to applicable laws of Nigeria, including mandatory consumer protections. Disputes should first be raised through the <a href="{% url 'core:customer_service' %}">Customer Service page</a>; this notice does not impose mandatory arbitration or waive rights that cannot be waived.</p>
+    <p>These terms may be updated as the service changes. The date above identifies the latest revision. ShopVault should publish its legal operator identity and monitored contact details before public launch.</p>
 </div>
 {% endblock %}

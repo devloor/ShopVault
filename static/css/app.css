@@ -317,3 +317,59 @@ body {
     padding: 16px; font-size: 12px;
 }
 .sv-footer-bottom a { color: #ddd; text-decoration: none; margin: 0 8px; }
+.sv-cookie-settings-link {
+    background: none;
+    border: 0;
+    color: #ddd;
+    cursor: pointer;
+    font: inherit;
+    margin: 0 8px;
+    padding: 0;
+    text-decoration: none;
+}
+.sv-cookie-settings-link:hover { color: #fff; text-decoration: underline; }
+.sv-cookie-consent[hidden] { display: none; }
+.sv-cookie-consent {
+    position: fixed;
+    right: 16px;
+    bottom: 16px;
+    z-index: 9998;
+    width: min(540px, calc(100vw - 32px));
+    padding: 20px;
+    border: 1px solid #d5dbe3;
+    border-radius: 12px;
+    background: #fff;
+    color: #1b2533;
+    box-shadow: 0 8px 32px rgba(0,0,0,.24);
+}
+.sv-cookie-consent h2 { margin: 0 0 8px; font-size: 18px; font-weight: 700; }
+.sv-cookie-consent p { margin: 0 0 12px; font-size: 13px; line-height: 1.6; }
+.sv-cookie-consent fieldset { display: grid; gap: 8px; margin: 12px 0; padding: 0; border: 0; }
+.sv-cookie-consent legend { margin-bottom: 6px; font-size: 13px; font-weight: 700; }
+.sv-cookie-consent label { display: flex; align-items: flex-start; gap: 8px; font-size: 13px; }
+.sv-cookie-consent input { margin-top: 3px; }
+.sv-cookie-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.sv-cookie-actions button {
+    flex: 1 1 auto;
+    min-height: 38px;
+    padding: 8px 12px;
+    border: 1px solid #7b8795;
+    border-radius: 6px;
+    background: #fff;
+    color: #17283e;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+}
+.sv-cookie-actions button.primary { border-color: #17283e; background: #17283e; color: #fff; }
+.sv-cookie-actions button:focus-visible, .sv-cookie-settings-link:focus-visible {
+    outline: 3px solid #f4b860;
+    outline-offset: 2px;
+}
+.sv-cookie-consent .sv-cookie-notice { margin: 12px 0 0; }
+.sv-cookie-consent a { color: #145a8d; text-decoration: underline; }
+.sv-cookie-status { color: #8a1c1c; }
+@media (max-width: 480px) {
+    .sv-cookie-consent { right: 8px; bottom: 8px; width: calc(100vw - 16px); padding: 16px; }
+    .sv-cookie-actions button { flex-basis: 100%; }
+}

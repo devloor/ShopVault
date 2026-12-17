@@ -12,6 +12,9 @@ from apps.products.models import Product, Category
 
 
 # Additional products to ensure at least 10 per category
+CLOTHING_THUMBNAIL = 'https://cdn.dummyjson.com/product-images/tops/blue-frock/thumbnail.webp'
+HEALTH_THUMBNAIL = 'https://cdn.dummyjson.com/product-images/skin-care/attitude-super-leaves-hand-soap/thumbnail.webp'
+
 EXTRA_PRODUCTS = {
     'Smartphones': [
         {'title': 'Galaxy S24 Ultra', 'description': 'Samsung flagship with AI features and S Pen', 'price': 1299.99, 'brand': 'Samsung', 'rating': 4.7, 'stock': 45, 'thumbnail': 'https://cdn.dummyjson.com/products/images/smartphones/Samsung%20Galaxy%20S24/thumbnail.png'},
@@ -62,16 +65,16 @@ EXTRA_PRODUCTS = {
         {'title': '1984', 'description': 'Dystopian classic by George Orwell', 'price': 11.99, 'brand': 'Penguin', 'rating': 4.7, 'stock': 300, 'thumbnail': 'https://cdn.dummyjson.com/products/images/groceries/Apple/thumbnail.png'},
     ],
     'Clothing': [
-        {'title': 'Classic Fit Cotton T-Shirt', 'description': '100% cotton, available in multiple colors', 'price': 24.99, 'brand': 'Amazon Essentials', 'rating': 4.3, 'stock': 500, 'thumbnail': 'https://cdn.dummyjson.com/products/images/tops/Blue%20Women%27s%20Handbag/thumbnail.png'},
-        {'title': 'Slim Fit Jeans', 'description': 'Stretch denim for all-day comfort', 'price': 49.99, 'brand': 'Levis', 'rating': 4.4, 'stock': 300, 'thumbnail': 'https://cdn.dummyjson.com/products/images/tops/Blue%20Women%27s%20Handbag/thumbnail.png'},
-        {'title': 'Hooded Sweatshirt', 'description': 'Fleece-lined hoodie with kangaroo pocket', 'price': 39.99, 'brand': 'Nike', 'rating': 4.5, 'stock': 250, 'thumbnail': 'https://cdn.dummyjson.com/products/images/tops/Blue%20Women%27s%20Handbag/thumbnail.png'},
-        {'title': 'Down Puffer Jacket', 'description': 'Lightweight insulated jacket', 'price': 89.99, 'brand': 'Columbia', 'rating': 4.4, 'stock': 120, 'thumbnail': 'https://cdn.dummyjson.com/products/images/tops/Blue%20Women%27s%20Handbag/thumbnail.png'},
-        {'title': 'Formal Dress Shirt', 'description': 'Wrinkle-free button-down', 'price': 34.99, 'brand': 'Van Heusen', 'rating': 4.2, 'stock': 180, 'thumbnail': 'https://cdn.dummyjson.com/products/images/tops/Blue%20Women%27s%20Handbag/thumbnail.png'},
-        {'title': 'Athletic Running Shorts', 'description': 'Quick-dry fabric with liner', 'price': 29.99, 'brand': 'Under Armour', 'rating': 4.3, 'stock': 350, 'thumbnail': 'https://cdn.dummyjson.com/products/images/tops/Blue%20Women%27s%20Handbag/thumbnail.png'},
-        {'title': 'Wool Blend Overcoat', 'description': 'Classic winter coat with notch lapel', 'price': 149.99, 'brand': 'Calvin Klein', 'rating': 4.5, 'stock': 60, 'thumbnail': 'https://cdn.dummyjson.com/products/images/tops/Blue%20Women%27s%20Handbag/thumbnail.png'},
-        {'title': 'Cargo Pants', 'description': 'Utility pants with multiple pockets', 'price': 44.99, 'brand': 'Wrangler', 'rating': 4.1, 'stock': 200, 'thumbnail': 'https://cdn.dummyjson.com/products/images/tops/Blue%20Women%27s%20Handbag/thumbnail.png'},
-        {'title': 'Graphic Print Sweater', 'description': 'Cozy knit with modern design', 'price': 54.99, 'brand': 'H&M', 'rating': 4.0, 'stock': 150, 'thumbnail': 'https://cdn.dummyjson.com/products/images/tops/Blue%20Women%27s%20Handbag/thumbnail.png'},
-        {'title': 'Linen Summer Dress', 'description': 'Breathable midi dress for warm weather', 'price': 59.99, 'brand': 'Zara', 'rating': 4.4, 'stock': 100, 'thumbnail': 'https://cdn.dummyjson.com/products/images/tops/Blue%20Women%27s%20Handbag/thumbnail.png'},
+        {'title': 'Classic Fit Cotton T-Shirt', 'description': '100% cotton, available in multiple colors', 'price': 24.99, 'brand': 'Amazon Essentials', 'rating': 4.3, 'stock': 500, 'thumbnail': CLOTHING_THUMBNAIL},
+        {'title': 'Slim Fit Jeans', 'description': 'Stretch denim for all-day comfort', 'price': 49.99, 'brand': 'Levis', 'rating': 4.4, 'stock': 300, 'thumbnail': CLOTHING_THUMBNAIL},
+        {'title': 'Hooded Sweatshirt', 'description': 'Fleece-lined hoodie with kangaroo pocket', 'price': 39.99, 'brand': 'Nike', 'rating': 4.5, 'stock': 250, 'thumbnail': CLOTHING_THUMBNAIL},
+        {'title': 'Down Puffer Jacket', 'description': 'Lightweight insulated jacket', 'price': 89.99, 'brand': 'Columbia', 'rating': 4.4, 'stock': 120, 'thumbnail': CLOTHING_THUMBNAIL},
+        {'title': 'Formal Dress Shirt', 'description': 'Wrinkle-free button-down', 'price': 34.99, 'brand': 'Van Heusen', 'rating': 4.2, 'stock': 180, 'thumbnail': CLOTHING_THUMBNAIL},
+        {'title': 'Athletic Running Shorts', 'description': 'Quick-dry fabric with liner', 'price': 29.99, 'brand': 'Under Armour', 'rating': 4.3, 'stock': 350, 'thumbnail': CLOTHING_THUMBNAIL},
+        {'title': 'Wool Blend Overcoat', 'description': 'Classic winter coat with notch lapel', 'price': 149.99, 'brand': 'Calvin Klein', 'rating': 4.5, 'stock': 60, 'thumbnail': CLOTHING_THUMBNAIL},
+        {'title': 'Cargo Pants', 'description': 'Utility pants with multiple pockets', 'price': 44.99, 'brand': 'Wrangler', 'rating': 4.1, 'stock': 200, 'thumbnail': CLOTHING_THUMBNAIL},
+        {'title': 'Graphic Print Sweater', 'description': 'Cozy knit with modern design', 'price': 54.99, 'brand': 'H&M', 'rating': 4.0, 'stock': 150, 'thumbnail': CLOTHING_THUMBNAIL},
+        {'title': 'Linen Summer Dress', 'description': 'Breathable midi dress for warm weather', 'price': 59.99, 'brand': 'Zara', 'rating': 4.4, 'stock': 100, 'thumbnail': CLOTHING_THUMBNAIL},
     ],
     'Home & Kitchen': [
         {'title': 'Instant Pot Duo 7-in-1', 'description': 'Multi-use pressure cooker', 'price': 89.99, 'brand': 'Instant Pot', 'rating': 4.7, 'stock': 150, 'thumbnail': 'https://cdn.dummyjson.com/products/images/kitchen-accessories/Bamboo%20Cutting%20Board/thumbnail.png'},
@@ -110,16 +113,16 @@ EXTRA_PRODUCTS = {
         {'title': 'Chess Set Wood', 'description': 'Handcrafted wooden chess set', 'price': 39.99, 'brand': 'Yellow Mountain', 'rating': 4.6, 'stock': 90, 'thumbnail': 'https://cdn.dummyjson.com/products/images/groceries/Apple/thumbnail.png'},
     ],
     'Health & Personal Care': [
-        {'title': 'Electric Toothbrush Pro', 'description': 'Sonic cleaning with 5 modes', 'price': 69.99, 'brand': 'Oral-B', 'rating': 4.6, 'stock': 150, 'thumbnail': 'https://cdn.dummyjson.com/products/images/skin-care/Skin%20Beauty%20Serum/thumbnail.png'},
-        {'title': 'Vitamin D3 5000 IU', 'description': '360 softgels daily supplement', 'price': 14.99, 'brand': 'NatureWise', 'rating': 4.7, 'stock': 400, 'thumbnail': 'https://cdn.dummyjson.com/products/images/skin-care/Skin%20Beauty%20Serum/thumbnail.png'},
-        {'title': 'Hair Dryer Ionic', 'description': 'Fast drying with diffuser attachment', 'price': 49.99, 'brand': 'Revlon', 'rating': 4.3, 'stock': 120, 'thumbnail': 'https://cdn.dummyjson.com/products/images/skin-care/Skin%20Beauty%20Serum/thumbnail.png'},
-        {'title': 'First Aid Kit 300-Piece', 'description': 'Comprehensive emergency supplies', 'price': 29.99, 'brand': 'Be Smart Get Prepared', 'rating': 4.5, 'stock': 200, 'thumbnail': 'https://cdn.dummyjson.com/products/images/skin-care/Skin%20Beauty%20Serum/thumbnail.png'},
-        {'title': 'Whey Protein Powder 5lb', 'description': 'Gold standard protein shake mix', 'price': 59.99, 'brand': 'Optimum Nutrition', 'rating': 4.6, 'stock': 250, 'thumbnail': 'https://cdn.dummyjson.com/products/images/skin-care/Skin%20Beauty%20Serum/thumbnail.png'},
-        {'title': 'Digital Thermometer', 'description': 'Fast-read infrared thermometer', 'price': 19.99, 'brand': 'Braun', 'rating': 4.4, 'stock': 350, 'thumbnail': 'https://cdn.dummyjson.com/products/images/skin-care/Skin%20Beauty%20Serum/thumbnail.png'},
-        {'title': 'Sunscreen SPF 50', 'description': 'Broad spectrum face sunscreen', 'price': 15.99, 'brand': 'Neutrogena', 'rating': 4.3, 'stock': 300, 'thumbnail': 'https://cdn.dummyjson.com/products/images/skin-care/Skin%20Beauty%20Serum/thumbnail.png'},
-        {'title': 'Massage Gun', 'description': 'Deep tissue percussion massager', 'price': 99.99, 'brand': 'Theragun', 'rating': 4.5, 'stock': 80, 'thumbnail': 'https://cdn.dummyjson.com/products/images/skin-care/Skin%20Beauty%20Serum/thumbnail.png'},
-        {'title': 'Blood Pressure Monitor', 'description': 'Automatic upper arm monitor', 'price': 39.99, 'brand': 'Omron', 'rating': 4.6, 'stock': 100, 'thumbnail': 'https://cdn.dummyjson.com/products/images/skin-care/Skin%20Beauty%20Serum/thumbnail.png'},
-        {'title': 'Melatonin Sleep Gummies', 'description': '10mg natural sleep aid, 60 count', 'price': 12.99, 'brand': 'Olly', 'rating': 4.2, 'stock': 500, 'thumbnail': 'https://cdn.dummyjson.com/products/images/skin-care/Skin%20Beauty%20Serum/thumbnail.png'},
+        {'title': 'Electric Toothbrush Pro', 'description': 'Sonic cleaning with 5 modes', 'price': 69.99, 'brand': 'Oral-B', 'rating': 4.6, 'stock': 150, 'thumbnail': HEALTH_THUMBNAIL},
+        {'title': 'Vitamin D3 5000 IU', 'description': '360 softgels daily supplement', 'price': 14.99, 'brand': 'NatureWise', 'rating': 4.7, 'stock': 400, 'thumbnail': HEALTH_THUMBNAIL},
+        {'title': 'Hair Dryer Ionic', 'description': 'Fast drying with diffuser attachment', 'price': 49.99, 'brand': 'Revlon', 'rating': 4.3, 'stock': 120, 'thumbnail': HEALTH_THUMBNAIL},
+        {'title': 'First Aid Kit 300-Piece', 'description': 'Comprehensive emergency supplies', 'price': 29.99, 'brand': 'Be Smart Get Prepared', 'rating': 4.5, 'stock': 200, 'thumbnail': HEALTH_THUMBNAIL},
+        {'title': 'Whey Protein Powder 5lb', 'description': 'Gold standard protein shake mix', 'price': 59.99, 'brand': 'Optimum Nutrition', 'rating': 4.6, 'stock': 250, 'thumbnail': HEALTH_THUMBNAIL},
+        {'title': 'Digital Thermometer', 'description': 'Fast-read infrared thermometer', 'price': 19.99, 'brand': 'Braun', 'rating': 4.4, 'stock': 350, 'thumbnail': HEALTH_THUMBNAIL},
+        {'title': 'Sunscreen SPF 50', 'description': 'Broad spectrum face sunscreen', 'price': 15.99, 'brand': 'Neutrogena', 'rating': 4.3, 'stock': 300, 'thumbnail': HEALTH_THUMBNAIL},
+        {'title': 'Massage Gun', 'description': 'Deep tissue percussion massager', 'price': 99.99, 'brand': 'Theragun', 'rating': 4.5, 'stock': 80, 'thumbnail': HEALTH_THUMBNAIL},
+        {'title': 'Blood Pressure Monitor', 'description': 'Automatic upper arm monitor', 'price': 39.99, 'brand': 'Omron', 'rating': 4.6, 'stock': 100, 'thumbnail': HEALTH_THUMBNAIL},
+        {'title': 'Melatonin Sleep Gummies', 'description': '10mg natural sleep aid, 60 count', 'price': 12.99, 'brand': 'Olly', 'rating': 4.2, 'stock': 500, 'thumbnail': HEALTH_THUMBNAIL},
     ],
     'Watches': [
         {'title': 'Apple Watch Series 9', 'description': 'Advanced health monitoring smartwatch', 'price': 399.99, 'brand': 'Apple', 'rating': 4.7, 'stock': 70, 'thumbnail': 'https://cdn.dummyjson.com/products/images/mens-watches/Brown%20Leather%20Belt%20Watch/thumbnail.png'},

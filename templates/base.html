@@ -141,12 +141,13 @@
     <!-- Toast stack for Django messages -->
     <div id="toast-stack" style="position:fixed;top:80px;right:20px;z-index:9999;display:flex;flex-direction:column;gap:8px;"></div>
     {% if messages %}
-    <script>
-    window._djangoMessages = [
+    <script type="application/json" id="django-messages">[
         {% for message in messages %}
-        { text: '{{ message|escapejs }}', type: '{{ message.tags }}' },
+        {"text":"{{ message|escapejs }}","type":"{{ message.tags|escapejs }}"}{% if not forloop.last %},{% endif %}
         {% endfor %}
-    ];
+    ]</script>
+    <script>
+    window._djangoMessages = JSON.parse(document.getElementById('django-messages').textContent);
     </script>
     {% endif %}
     <script>
@@ -202,9 +203,38 @@
             <a href="{% url 'core:conditions' %}">Conditions of Use</a>
             <a href="{% url 'core:privacy' %}">Privacy Notice</a>
             <a href="{% url 'core:customer_service' %}">Help</a>
+            <button type="button" class="sv-cookie-settings-link" id="open-cookie-settings">Cookie preferences</button>
         </div>
         &copy; 2026 ShopVault. All rights reserved.
     </div>
+
+    <section id="cookie-consent" class="sv-cookie-consent" role="region" aria-labelledby="cookie-consent-title" aria-describedby="cookie-consent-description" hidden>
+        <h2 id="cookie-consent-title">Your cookie preferences</h2>
+        <p id="cookie-consent-description">
+            Necessary cookies support sign-in and form security and are always on. Analytics and marketing tools are not currently active.
+            You can save preferences for these optional categories and change them later.
+        </p>
+        <fieldset>
+            <legend>Optional categories</legend>
+            <label>
+                <input type="checkbox" id="cookie-analytics">
+                Analytics (not currently active)
+            </label>
+            <label>
+                <input type="checkbox" id="cookie-marketing">
+                Marketing (not currently active)
+            </label>
+        </fieldset>
+        <div class="sv-cookie-actions">
+            <button type="button" id="cookie-necessary">Only necessary</button>
+            <button type="button" id="cookie-save">Save choices</button>
+            <button type="button" class="primary" id="cookie-accept-all">Accept all</button>
+        </div>
+        <p class="sv-cookie-notice">
+            Read our <a href="{% url 'core:privacy' %}">Privacy Notice</a>.
+        </p>
+        <p id="cookie-consent-status" class="sv-cookie-status" role="status" aria-live="polite" hidden></p>
+    </section>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <script src="{% static 'js/base.js' %}"></script>
