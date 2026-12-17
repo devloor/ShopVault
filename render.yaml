@@ -3,6 +3,7 @@ services:
     name: shopvault
     runtime: python
     plan: free
+    region: oregon
     buildCommand: bash build.sh
     startCommand: gunicorn config.wsgi:application
     envVars:
