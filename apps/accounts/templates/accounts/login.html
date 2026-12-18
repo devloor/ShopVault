@@ -24,6 +24,7 @@
             {% endif %}
 
             {% load socialaccount %}
+            {% if social_oauth_enabled %}
             <div class="mb-3 text-center">
                 <a href="{% provider_login_url 'google' %}" class="btn btn-outline-secondary w-100 mb-2" style="position:relative;">
                     <span style="font-weight:600;">Sign in with Google</span>
@@ -38,6 +39,7 @@
                 <div style="padding:0 10px;font-size:12px;color:#777;">OR</div>
                 <div style="flex:1;height:1px;background:#ddd;"></div>
             </div>
+            {% endif %}
 
             <form method="POST" novalidate>
                 {% csrf_token %}
