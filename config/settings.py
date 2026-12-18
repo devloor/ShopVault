@@ -33,7 +33,7 @@ if not SECRET_KEY:
     )
 
 # SECURITY FIX: Read DEBUG from environment variable
-DEBUG = os.environ.get('DJANGO_DEBUG', 'True').lower() in ('true', '1', 'yes')
+DEBUG = os.environ.get('DJANGO_DEBUG', 'False').lower() in ('true', '1', 'yes')
 
 ALLOWED_HOSTS = [h.strip() for h in os.environ.get('DJANGO_ALLOWED_HOSTS', 'localhost,127.0.0.1').split(',') if h.strip()]
 CSRF_TRUSTED_ORIGINS = [
@@ -95,6 +95,7 @@ TEMPLATES = [
                 'django.contrib.messages.context_processors.messages',
                 'apps.cart.context_processors.cart_count',
                 'apps.core.context_processors.global_categories',
+                'apps.accounts.context_processors.social_auth',
             ],
         },
     },
