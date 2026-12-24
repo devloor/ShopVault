@@ -172,7 +172,7 @@ def register_view(request):
         if form.is_valid():
             old_session_key = request.session.session_key
             user = form.save()
-            login(request, user)
+            login(request, user, backend="django.contrib.auth.backends.ModelBackend")
 
             # SECURITY FIX: Rotate session after registration+login too
             request.session.cycle_key()
