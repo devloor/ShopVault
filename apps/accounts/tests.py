@@ -1,6 +1,9 @@
+from urllib.parse import urlsplit
+
 from django.contrib.auth.models import User
+from django.core import mail
 from django.core.cache import cache
-from django.test import TestCase
+from django.test import TestCase, override_settings
 from django.urls import reverse
 from apps.accounts.forms import SafeRegistrationForm, UserProfileForm
 
@@ -38,3 +41,31 @@ class AccountSecurityTests(TestCase):
             'password2': 'StrongPass123!',
         })
         self.assertTrue(form.is_valid(), form.errors)
+
+    @override_settings(EMAIL_BACKEND='django.core.mail.backends.locmem.EmailBackend')
+    def test_password_reset_flow_sends_email_and_updates_password(self):
+        response = self.client.post(reverse('accounts:password_reset'), {
+            'email': self.user.email,
+        })
+
+        self.assertRedirects(response, reverse('accounts:password_reset_done'))
+        self.assertEqual(len(mail.outbox), 1)
+        self.assertIn('Reset your ShopVault password', mail.outbox[0].subject)
+
+        reset_url = next(
+            line for line in mail.outbox[0].body.splitlines()
+            if '/accounts/password/reset/' in line
+        )
+        reset_path = urlsplit(reset_url).path
+        response = self.client.get(reset_path, follow=True)
+        self.assertContains(response, 'Set a new password')
+
+        password_path = urlsplit(response.redirect_chain[-1][0]).path
+        response = self.client.post(password_path, {
+            'new_password1': 'NewStrongPass456!',
+            'new_password2': 'NewStrongPass456!',
+        }, follow=True)
+
+        self.assertRedirects(response, reverse('accounts:password_reset_complete'))
+        self.user.refresh_from_db()
+        self.assertTrue(self.user.check_password('NewStrongPass456!'))

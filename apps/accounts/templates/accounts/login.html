@@ -61,6 +61,9 @@
                         {% for error in form.password.errors %}{{ error }}{% endfor %}
                     </div>
                     {% endif %}
+                    <div class="text-end mt-1">
+                        <a href="{% url 'accounts:password_reset' %}">Forgot password?</a>
+                    </div>
                 </div>
                 <button type="submit" class="btn btn-warning w-100 mt-3">Sign-In</button>
             </form>
