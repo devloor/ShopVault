@@ -1,5 +1,6 @@
 from urllib.parse import urlsplit
 
+from allauth.account.models import EmailAddress
 from django.contrib.auth.models import User
 from django.core import mail
 from django.core.cache import cache
@@ -41,6 +42,48 @@ class AccountSecurityTests(TestCase):
             'password2': 'StrongPass123!',
         })
         self.assertTrue(form.is_valid(), form.errors)
+
+    @override_settings(EMAIL_BACKEND='django.core.mail.backends.locmem.EmailBackend')
+    def test_registration_sends_email_verification_and_allows_login(self):
+        response = self.client.post(reverse('accounts:register'), {
+            'username': 'new_member',
+            'email': 'new_member@example.com',
+            'password1': 'StrongPass123!',
+            'password2': 'StrongPass123!',
+        })
+
+        self.assertRedirects(response, reverse('accounts:dashboard'))
+        self.assertTrue(response.wsgi_request.user.is_authenticated)
+        email_address = EmailAddress.objects.get(email='new_member@example.com')
+        self.assertFalse(email_address.verified)
+        self.assertEqual(len(mail.outbox), 1)
+
+        dashboard = self.client.get(reverse('accounts:dashboard'))
+        self.assertContains(dashboard, 'Verify your email address')
+
+        confirmation_url = next(
+            line.split()[-1] for line in mail.outbox[0].body.splitlines()
+            if 'confirm-email/' in line
+        )
+        confirmation_path = urlsplit(confirmation_url).path
+        self.client.get(confirmation_path)
+        self.client.post(confirmation_path)
+        email_address.refresh_from_db()
+        self.assertTrue(email_address.verified)
+
+    @override_settings(EMAIL_BACKEND='django.core.mail.backends.locmem.EmailBackend')
+    def test_resend_verification_creates_missing_email_record(self):
+        self.client.force_login(self.user)
+
+        response = self.client.post(reverse('account_email'), {
+            'email': self.user.email,
+            'action_send': '1',
+        })
+
+        self.assertEqual(response.status_code, 302)
+        email_address = EmailAddress.objects.get(user=self.user, email=self.user.email)
+        self.assertFalse(email_address.verified)
+        self.assertEqual(len(mail.outbox), 1)
 
     @override_settings(EMAIL_BACKEND='django.core.mail.backends.locmem.EmailBackend')
     def test_password_reset_flow_sends_email_and_updates_password(self):

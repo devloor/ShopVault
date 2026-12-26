@@ -138,6 +138,31 @@
         </nav>
     </header>
 
+    {% if user.is_authenticated and not user_email_verified %}
+    <div class="container my-3">
+        <div class="alert alert-warning d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-2 mb-0" role="alert">
+            <div>
+                <strong>Verify your email address.</strong>
+                Browsing and sign-in are available, but checkout requires verification.
+                {% if not user.email %}
+                <a href="{% url 'accounts:profile' %}">Add an email address to your profile</a>.
+                {% else %}
+                Check {{ user.email }} or resend the confirmation link.
+                {% endif %}
+            </div>
+            {% if user.email %}
+            <form method="post" action="{% url 'account_email' %}">
+                {% csrf_token %}
+                <input type="hidden" name="email" value="{{ user.email }}">
+                <button type="submit" name="action_send" value="1" class="btn btn-sm btn-outline-dark">
+                    Resend verification email
+                </button>
+            </form>
+            {% endif %}
+        </div>
+    </div>
+    {% endif %}
+
     <!-- Toast stack for Django messages -->
     <div id="toast-stack" style="position:fixed;top:80px;right:20px;z-index:9999;display:flex;flex-direction:column;gap:8px;"></div>
     {% if messages %}

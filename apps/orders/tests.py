@@ -1,4 +1,5 @@
 from decimal import Decimal
+from allauth.account.models import EmailAddress
 from django.contrib.auth.models import User
 from django.test import TestCase
 from django.urls import reverse
@@ -12,6 +13,12 @@ class OrderTests(TestCase):
     def setUp(self):
         self.user = User.objects.create_user(username='buyer', email='buyer@example.com', password='Password123!')
         self.other = User.objects.create_user(username='other', email='other@example.com', password='Password123!')
+        EmailAddress.objects.create(
+            user=self.user,
+            email=self.user.email,
+            verified=True,
+            primary=True,
+        )
         self.address = Address.objects.create(
             user=self.user,
             label='Home',
@@ -62,6 +69,16 @@ class OrderTests(TestCase):
         self.assertFalse(Order.objects.exists())
         self.product.refresh_from_db()
         self.assertEqual(self.product.stock, 1)
+
+    def test_checkout_blocks_user_without_email_verification_record(self):
+        EmailAddress.objects.filter(user=self.user).delete()
+        self.client.force_login(self.user)
+
+        response = self.client.get(reverse('orders:checkout'), follow=True)
+
+        self.assertEqual(response.redirect_chain[0][0], reverse('accounts:dashboard'))
+        self.assertContains(response, 'Verify your email address')
+        self.assertFalse(Order.objects.exists())
 
     def test_order_confirmation_blocks_idor(self):
         order = Order.objects.create(

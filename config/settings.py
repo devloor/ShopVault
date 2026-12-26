@@ -96,6 +96,7 @@ TEMPLATES = [
                 'apps.cart.context_processors.cart_count',
                 'apps.core.context_processors.global_categories',
                 'apps.accounts.context_processors.social_auth',
+                'apps.accounts.context_processors.email_verification',
             ],
         },
     },
@@ -179,6 +180,7 @@ AUTHENTICATION_BACKENDS = [
 
 # Allauth config
 # Allauth config (Updated for deprecation warnings)
+ACCOUNT_EMAIL_VERIFICATION = "optional"
 ACCOUNT_LOGIN_ON_EMAIL_CONFIRMATION = True
 ACCOUNT_LOGOUT_ON_GET = False
 # ACCOUNT_USERNAME_REQUIRED and ACCOUNT_EMAIL_REQUIRED are deprecated

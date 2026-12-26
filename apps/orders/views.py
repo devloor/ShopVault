@@ -7,12 +7,20 @@ from decimal import Decimal
 from apps.cart.views import _get_cart
 from apps.products.models import Product
 from apps.accounts.models import Address
+from apps.accounts.utils import is_email_verified
 from .models import Order, OrderItem, OrderStatusUpdate
 from .forms import CheckoutForm
 
 
 @login_required
 def checkout(request):
+    if not is_email_verified(request.user):
+        messages.warning(
+            request,
+            'Please verify your email address before checkout. Use the verification banner to send a confirmation link.',
+        )
+        return redirect('accounts:dashboard')
+
     cart = _get_cart(request)
     items = cart.items.select_related('product').all()
 

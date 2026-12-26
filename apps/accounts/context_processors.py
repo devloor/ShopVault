@@ -1,4 +1,5 @@
 from django.conf import settings
+from .utils import is_email_verified
 
 
 def social_auth(request):
@@ -9,4 +10,10 @@ def social_auth(request):
         'google_oauth_enabled': google,
         'github_oauth_enabled': github,
         'social_oauth_enabled': google or github,
+    }
+
+
+def email_verification(request):
+    return {
+        'user_email_verified': is_email_verified(request.user),
     }

@@ -1,5 +1,6 @@
 import hashlib
 import time
+from allauth.account.models import EmailAddress
 from django.core.cache import cache
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
@@ -172,6 +173,7 @@ def register_view(request):
         if form.is_valid():
             old_session_key = request.session.session_key
             user = form.save()
+            EmailAddress.objects.add_email(request, user, user.email, confirm=True)
             login(request, user, backend="django.contrib.auth.backends.ModelBackend")
 
             # SECURITY FIX: Rotate session after registration+login too
