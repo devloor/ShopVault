@@ -40,21 +40,46 @@ I also learned how important it is to check permissions on the server instead of
 
 ## Project setup
 
-The project uses a local Python virtual environment stored in `.venv`. On Windows, open PowerShell in the project directory and run:
+Requires Python 3.12 or newer. From the project root, create and activate a virtual environment, install dependencies, and copy the example environment file.
 
 ```powershell
-& ".\.venv\Scripts\Activate.ps1"
-pip install -r requirements.txt
+py -3.12 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+Copy-Item .env.example .env
 ```
 
-Create a `.env` file for settings that should not be committed, including `DJANGO_SECRET_KEY` and the social login credentials if you plan to use Google or GitHub login.
+```bash
+python3.12 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+cp .env.example .env
+```
+
+Edit `.env` and replace `DJANGO_SECRET_KEY` with a newly generated key. Generate one with:
+
+```bash
+python -c "from django.core.management.utils import get_random_secret_key; print(get_random_secret_key())"
+```
+
+Keep `DJANGO_DEBUG=True` for local development. The console email backend is used in debug mode, so SMTP credentials are not needed locally. Google and GitHub login are optional; configure their environment variables only if you enable those providers.
+
+With the virtual environment active, prepare the database, seed sample products, run tests, and start the server:
+
+```bash
+python manage.py migrate
+python manage.py seed_products
+python manage.py test
+python manage.py runserver
+```
+
+Open `http://127.0.0.1:8000` in your browser.
 
 ## Static files and icons
 
-Styles, JavaScript, favicons, and the PWA manifest live in `static/` and `templates/`. Before a production deployment, collect static assets with:
+Styles, JavaScript, favicons, and the PWA manifest live in `static/` and `templates/`. With the virtual environment active, collect static assets before a production deployment:
 
-```powershell
-& ".\.venv\Scripts\Activate.ps1"
+```bash
 python manage.py collectstatic --noinput
 ```
 
@@ -75,13 +100,3 @@ python manage.py collectstatic --noinput
 - Add a real payment provider and order refund handling.
 - Move from SQLite to PostgreSQL for a production environment.
 - Add payment, inventory, and order integration tests for higher-risk paths.
-
-## Run locally
-
-```powershell
-& ".\.venv\Scripts\Activate.ps1"
-python manage.py migrate
-python manage.py runserver
-```
-
-Then open `http://127.0.0.1:8000`. Demo credentials are kept separately in `OFFLINE_CREDENTIALS.txt` and are not part of the Git repository.
