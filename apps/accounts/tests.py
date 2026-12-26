@@ -50,16 +50,19 @@ class AccountSecurityTests(TestCase):
             'email': 'new_member@example.com',
             'password1': 'StrongPass123!',
             'password2': 'StrongPass123!',
-        })
+        }, follow=True)
 
-        self.assertRedirects(response, reverse('accounts:dashboard'))
+        self.assertEqual(
+            response.redirect_chain,
+            [(reverse('accounts:dashboard'), 302)],
+        )
         self.assertTrue(response.wsgi_request.user.is_authenticated)
         email_address = EmailAddress.objects.get(email='new_member@example.com')
         self.assertFalse(email_address.verified)
         self.assertEqual(len(mail.outbox), 1)
 
-        dashboard = self.client.get(reverse('accounts:dashboard'))
-        self.assertContains(dashboard, 'Verify your email address')
+        self.assertContains(response, 'Registration successful. Welcome!')
+        self.assertContains(response, 'Verify your email address')
 
         confirmation_url = next(
             line.split()[-1] for line in mail.outbox[0].body.splitlines()
